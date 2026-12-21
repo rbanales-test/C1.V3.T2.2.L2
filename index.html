@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>General MIDI: 128 Instrumentos y Canal 10</title>
+  <style>
+    :root {
+      --blue: #0056D2;
+      --blue-dark: #00419E;
+      --blue-soft: #EBF3FF;
+      --blue-border: #BFDBFE;
+      --rose: #BE123C;
+      --rose-soft: #FFE4E6;
+      --surface: #F4F6F9;
+      --card: #FFFFFF;
+      --text: #1E293B;
+      --text-muted: #475569;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #E2E8F0;
+      font-family: var(--font-sans);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow: hidden;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Exact Coursera iframe container: 707px x 500px */
+    .coursera-frame {
+      width: 707px;
+      max-width: 100vw;
+      height: 500px;
+      overflow: hidden;
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    *:focus-visible {
+      outline: 3px solid var(--blue) !important;
+      outline-offset: -2px !important;
+    }
+
+    /* Clean Header */
+    .header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border-strong);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .header-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .audio-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--text);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s ease;
+    }
+
+    .audio-btn[aria-pressed="true"] {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-color: var(--blue-border);
+    }
+
+    .audio-btn[aria-pressed="false"] {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border-color: #FECDD3;
+    }
+
+    .audio-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--blue);
+    }
+
+    .audio-btn[aria-pressed="false"] .audio-dot {
+      background: var(--rose);
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: #F1F5F9;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .lang-btn[aria-pressed="true"] {
+      background: var(--blue);
+      color: #FFFFFF;
+    }
+
+    /* Two Clean Tabs */
+    .tabs-bar {
+      background: #F1F5F9;
+      border-bottom: 1px solid var(--border);
+      padding: 5px 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-color: var(--blue);
+      font-weight: 700;
+    }
+
+    .tab-btn:hover:not([aria-selected="true"]) {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    /* Tab Panels */
+    .panel {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 12px 9px;
+      gap: 7px;
+      overflow: hidden;
+    }
+
+    .panel.hidden {
+      display: none;
+    }
+
+    /* Controls Row (Search + 16-Family Dropdown) */
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .input-text,
+    .select-input {
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--text);
+      font-size: 11.5px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-family: inherit;
+    }
+
+    .input-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .select-input {
+      width: 215px;
+      flex-shrink: 0;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .input-text::placeholder {
+      color: #64748B;
+    }
+
+    .count-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Scrollable 128-Instrument Table */
+    .table-card {
+      flex: 1;
+      min-height: 0;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .table-scroll {
+      overflow-y: auto;
+      overflow-x: hidden;
+      flex: 1;
+      min-height: 0;
+      scrollbar-width: thin;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 11px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #F8FAFC;
+      border-bottom: 1px solid var(--border-strong);
+      padding: 6px 8px;
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background-color 0.1s ease;
+    }
+
+    tbody tr:hover {
+      background: #F8FAFC;
+    }
+
+    tbody tr.selected {
+      background: var(--blue-soft);
+    }
+
+    tbody tr.selected td:first-child {
+      box-shadow: inset 3px 0 0 var(--blue);
+    }
+
+    tbody td {
+      padding: 5px 8px;
+      vertical-align: middle;
+      line-height: 1.25;
+    }
+
+    .num-cell {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--blue);
+      white-space: nowrap;
+      width: 72px;
+    }
+
+    .hex-cell {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      width: 60px;
+    }
+
+    .zero-sub {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 9.5px;
+    }
+
+    .fam-badge {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .preview-btn {
+      border: 1px solid var(--blue-border);
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .preview-btn:hover,
+    .preview-btn.playing {
+      background: var(--blue);
+      color: #FFFFFF;
+    }
+
+    /* Bottom Mini-Inspector Strip */
+    .mini-inspector {
+      background: var(--card);
+      border: 1.5px solid var(--blue-border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .insp-left {
+      min-width: 0;
+    }
+
+    .insp-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .insp-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .insp-badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .code-chip {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid var(--blue-border);
+      white-space: nowrap;
+    }
+
+    /* TAB 2: Channel 10 Percussion Map */
+    .drum-filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover:not([aria-pressed="true"]) {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .pill-btn[aria-pressed="true"] {
+      background: var(--blue);
+      color: #FFFFFF;
+      border-color: var(--blue);
+      font-weight: 700;
+    }
+
+    .drum-stage-card {
+      flex: 1;
+      min-height: 0;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .drum-grid-scroll {
+      overflow-y: auto;
+      overflow-x: hidden;
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      gap: 5px;
+      padding-right: 2px;
+      align-content: start;
+      scrollbar-width: thin;
+    }
+
+    .drum-pad {
+      border: 1.5px solid var(--border-strong);
+      background: #F8FAFC;
+      border-radius: 6px;
+      padding: 6px 7px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      min-height: 62px;
+      transition: transform 0.06s ease, background-color 0.1s ease, border-color 0.1s ease;
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .drum-pad:hover {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .drum-pad.active,
+    .drum-pad:active {
+      transform: translateY(1px);
+      background: var(--blue) !important;
+      border-color: var(--blue-dark) !important;
+      color: #FFFFFF !important;
+    }
+
+    .drum-pad.active .pad-note,
+    .drum-pad:active .pad-note,
+    .drum-pad.active .pad-cat,
+    .drum-pad:active .pad-cat {
+      color: #DBEAFE !important;
+    }
+
+    .pad-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+    }
+
+    .pad-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .pad-note {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--blue);
+    }
+
+    .pad-name {
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.15;
+      margin: 3px 0;
+    }
+
+    .pad-cat {
+      font-size: 8.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .drum-hint-bar {
+      font-size: 10px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .empty-row {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--text-muted);
+      font-size: 11.5px;
+    }
+
+    .table-scroll::-webkit-scrollbar,
+    .drum-grid-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .table-scroll::-webkit-scrollbar-track,
+    .drum-grid-scroll::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 4px;
+    }
+
+    .table-scroll::-webkit-scrollbar-thumb,
+    .drum-grid-scroll::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main class="coursera-frame" aria-labelledby="widget-title">
+
+    <!-- Clean Header: Title + Audio ON/OFF + ES / EN Toggle -->
+    <header class="header">
+      <h1 id="widget-title" class="header-title" data-i18n="widgetTitle">
+        General MIDI: 128 Instrumentos y Canal 10
+      </h1>
+
+      <div class="header-actions">
+        <button type="button" id="btn-audio-toggle" class="audio-btn" aria-pressed="true">
+          <span class="audio-dot" aria-hidden="true"></span>
+          <span id="audio-label" data-i18n="audioOn">Audio: ON</span>
+        </button>
+
+        <div class="lang-toggle" role="group" id="lang-group" aria-label="Selector de idioma">
+          <button type="button" id="btn-lang-es" class="lang-btn" aria-pressed="true">ES</button>
+          <button type="button" id="btn-lang-en" class="lang-btn" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Two Clean Tabs -->
+    <nav class="tabs-bar" role="tablist" id="main-tablist" aria-label="Secciones de General MIDI">
+      <button type="button" role="tab" id="tab-instruments" class="tab-btn" aria-selected="true" aria-controls="panel-instruments" tabindex="0" data-i18n="tabInstruments">
+        128 Instrumentos (GM1)
+      </button>
+      <button type="button" role="tab" id="tab-drums" class="tab-btn" aria-selected="false" aria-controls="panel-drums" tabindex="-1" data-i18n="tabDrums">
+        Percusión (Canal 10)
+      </button>
+    </nav>
+
+    <!-- Screen Reader Live Region -->
+    <div id="sr-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- TAB 1: 128 INSTRUMENTS (GM1) -->
+    <section id="panel-instruments" class="panel" role="tabpanel" aria-labelledby="tab-instruments">
+      <div class="controls-row">
+        <input
+          type="search"
+          id="inst-search"
+          class="input-text"
+          placeholder="Buscar por nombre o número (1–128)..."
+          aria-label="Buscar instrumento por nombre o número"
+        />
+        <select id="family-select" class="select-input" aria-label="Filtrar por familia de instrumentos">
+          <!-- Populated dynamically with all 16 GM1 families -->
+        </select>
+        <span id="inst-count" class="count-pill">128 / 128</span>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll" id="table-scroll">
+          <table aria-label="Lista de 128 instrumentos General MIDI Nivel 1">
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="colNum">PC (1–128)</th>
+                <th scope="col" data-i18n="colHex">Hex</th>
+                <th scope="col" data-i18n="colName">Instrumento</th>
+                <th scope="col" data-i18n="colFamily">Familia</th>
+                <th scope="col" style="text-align:right;" data-i18n="colPreview">Escuchar</th>
+              </tr>
+            </thead>
+            <tbody id="inst-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Compact Bottom Inspector -->
+      <div class="mini-inspector">
+        <div class="insp-left">
+          <div id="insp-inst-name" class="insp-name">#1 · Piano de Cola Acústico</div>
+          <div id="insp-inst-family" class="insp-sub">Piano (1–8)</div>
+        </div>
+        <div class="insp-badges">
+          <span id="insp-inst-dec" class="code-chip">PC 1 / 0</span>
+          <span id="insp-inst-hex" class="code-chip">0xC0 0x00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PERCUSSION (CHANNEL 10) -->
+    <section id="panel-drums" class="panel hidden" role="tabpanel" aria-labelledby="tab-drums">
+      <div class="drum-filter-row">
+        <div class="pill-group" role="group" id="drum-filter-group" aria-label="Filtrar por grupo de percusión">
+          <button type="button" class="pill-btn" data-dgroup="all" aria-pressed="true" data-i18n="dFilterAll">Todos</button>
+          <button type="button" class="pill-btn" data-dgroup="kick-snare" aria-pressed="false" data-i18n="dFilterKS">Bombo y Tarola</button>
+          <button type="button" class="pill-btn" data-dgroup="cymbals" aria-pressed="false" data-i18n="dFilterCym">Platillos</button>
+          <button type="button" class="pill-btn" data-dgroup="toms" aria-pressed="false" data-i18n="dFilterToms">Toms</button>
+          <button type="button" class="pill-btn" data-dgroup="latin" aria-pressed="false" data-i18n="dFilterLatin">Latina / Otros</button>
+        </div>
+        <span id="drum-count" class="count-pill">47 / 47</span>
+      </div>
+
+      <div class="drum-stage-card">
+        <div id="drum-grid" class="drum-grid-scroll" role="group" aria-label="Pads de percusión del Canal 10">
+          <!-- Populated dynamically with MIDI Notes 35–81 -->
+        </div>
+        <div class="drum-hint-bar">
+          <span data-i18n="drumHint">Haz clic o presiona Enter / Espacio en un pad para reproducir.</span>
+          <span class="mono" data-i18n="drumRange">Notas 35–81 (Ch 10)</span>
+        </div>
+      </div>
+
+      <!-- Compact Drum Inspector -->
+      <div class="mini-inspector">
+        <div class="insp-left">
+          <div id="insp-drum-name" class="insp-name">Nota 36 · Bombo 1 (Kick)</div>
+          <div id="insp-drum-meta" class="insp-sub">Bombo y Tarola · C2</div>
+        </div>
+        <div class="insp-badges">
+          <span id="insp-drum-note" class="code-chip">Note 36 (C2)</span>
+          <span id="insp-drum-msg" class="code-chip">0x99 0x24 0x64</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. BILINGUAL DICTIONARY (100% ES / EN)
+    // =========================================================================
+    const I18N = {
+      es: {
+        pageTitle: "General MIDI: 128 Instrumentos y Canal 10",
+        widgetTitle: "General MIDI: 128 Instrumentos y Canal 10",
+        audioOn: "Audio: ON",
+        audioOff: "Audio: OFF",
+        langGroupLabel: "Selector de idioma",
+        tablistLabel: "Secciones de General MIDI",
+        tabInstruments: "128 Instrumentos (GM1)",
+        tabDrums: "Percusión (Canal 10)",
+        searchPlaceholder: "Buscar por nombre o número (1–128)...",
+        searchAria: "Buscar instrumento por nombre o número",
+        familyAria: "Filtrar por familia de instrumentos",
+        allFamiliesOpt: "Todas las familias (128)",
+        colNum: "PC (1–128)",
+        colHex: "Hex",
+        colName: "Instrumento",
+        colFamily: "Familia",
+        colPreview: "Escuchar",
+        noResults: "No se encontraron instrumentos con ese criterio.",
+        drumFilterAria: "Filtrar por grupo de percusión",
+        dFilterAll: "Todos",
+        dFilterKS: "Bombo y Tarola",
+        dFilterCym: "Platillos",
+        dFilterToms: "Toms",
+        dFilterLatin: "Latina / Otros",
+        drumGridAria: "Pads de percusión del Canal 10",
+        drumHint: "Haz clic o presiona Enter / Espacio en un pad para reproducir.",
+        drumRange: "Notas 35–81 (Ch 10)",
+        previewAria: "Escuchar",
+        srLangChanged: "Idioma cambiado a español",
+        srAudioOn: "Audio activado",
+        srAudioOff: "Audio silenciado",
+        srInstPrefix: "Instrumento:",
+        srDrumPrefix: "Percusión Canal 10:",
+        noteLabel: "Nota"
+      },
+      en: {
+        pageTitle: "General MIDI: 128 Instruments & Channel 10",
+        widgetTitle: "General MIDI: 128 Instruments & Channel 10",
+        audioOn: "Audio: ON",
+        audioOff: "Audio: OFF",
+        langGroupLabel: "Language selector",
+        tablistLabel: "General MIDI sections",
+        tabInstruments: "128 Instruments (GM1)",
+        tabDrums: "Percussion (Channel 10)",
+        searchPlaceholder: "Search by name or number (1–128)...",
+        searchAria: "Search instrument by name or number",
+        familyAria: "Filter by instrument family",
+        allFamiliesOpt: "All families (128)",
+        colNum: "PC (1–128)",
+        colHex: "Hex",
+        colName: "Instrument",
+        colFamily: "Family",
+        colPreview: "Play",
+        noResults: "No instruments match your search.",
+        drumFilterAria: "Filter by percussion group",
+        dFilterAll: "All",
+        dFilterKS: "Kick & Snare",
+        dFilterCym: "Cymbals",
+        dFilterToms: "Toms",
+        dFilterLatin: "Latin / Other",
+        drumGridAria: "Channel 10 percussion pads",
+        drumHint: "Click or press Enter / Space on a pad to play.",
+        drumRange: "Notes 35–81 (Ch 10)",
+        previewAria: "Play",
+        srLangChanged: "Language switched to English",
+        srAudioOn: "Audio enabled",
+        srAudioOff: "Audio muted",
+        srInstPrefix: "Instrument:",
+        srDrumPrefix: "Channel 10 percussion:",
+        noteLabel: "Note"
+      }
+    };
+
+    // =========================================================================
+    // 2. OFFICIAL GM1 16 FAMILIES (8 INSTRUMENTS EACH)
+    // =========================================================================
+    const FAMILIES = [
+      { id: 0,  range: "1–8",     en: "Piano",                es: "Piano" },
+      { id: 1,  range: "9–16",    en: "Chromatic Percussion", es: "Percusión Cromática" },
+      { id: 2,  range: "17–24",   en: "Organ",                es: "Órgano" },
+      { id: 3,  range: "25–32",   en: "Guitar",               es: "Guitarra" },
+      { id: 4,  range: "33–40",   en: "Bass",                 es: "Bajo" },
+      { id: 5,  range: "41–48",   en: "Strings",              es: "Cuerdas" },
+      { id: 6,  range: "49–56",   en: "Ensemble",             es: "Ensamble" },
+      { id: 7,  range: "57–64",   en: "Brass",                es: "Metales" },
+      { id: 8,  range: "65–72",   en: "Reed",                 es: "Lengüeta" },
+      { id: 9,  range: "73–80",   en: "Pipe",                 es: "Viento / Flautas" },
+      { id: 10, range: "81–88",   en: "Synth Lead",           es: "Synth Lead" },
+      { id: 11, range: "89–96",   en: "Synth Pad",            es: "Synth Pad" },
+      { id: 12, range: "97–104",  en: "Synth Effects",        es: "Efectos Synth" },
+      { id: 13, range: "105–112", en: "Ethnic",               es: "Étnicos" },
+      { id: 14, range: "113–120", en: "Percussive",           es: "Percusivo" },
+      { id: 15, range: "121–128", en: "Sound Effects",        es: "Efectos de Sonido" }
+    ];
+
+    // =========================================================================
+    // 3. OFFICIAL GM1 128 MELODIC INSTRUMENTS [EN, ES] (PC 1–128 / 0x00–0x7F)
+    // =========================================================================
+    const GM_INSTRUMENTS = [
+      // 1–8 Piano
+      ["Acoustic Grand Piano", "Piano de Cola Acústico"],
+      ["Bright Acoustic Piano", "Piano Acústico Brillante"],
+      ["Electric Grand Piano", "Piano de Cola Eléctrico"],
+      ["Honky-tonk Piano", "Piano Honky-tonk"],
+      ["Electric Piano 1 (Rhodes)", "Piano Eléctrico 1 (Rhodes)"],
+      ["Electric Piano 2 (DX7)", "Piano Eléctrico 2 (DX7)"],
+      ["Harpsichord", "Clavecín"],
+      ["Clavi", "Clavinet"],
+      // 9–16 Chromatic Percussion
+      ["Celesta", "Celesta"],
+      ["Glockenspiel", "Glockenspiel"],
+      ["Music Box", "Caja de Música"],
+      ["Vibraphone", "Vibráfono"],
+      ["Marimba", "Marimba"],
+      ["Xylophone", "Xilófono"],
+      ["Tubular Bells", "Campanas Tubulares"],
+      ["Dulcimer", "Dulcémele"],
+      // 17–24 Organ
+      ["Drawbar Organ", "Órgano de Barras"],
+      ["Percussive Organ", "Órgano Percusivo"],
+      ["Rock Organ", "Órgano Rock"],
+      ["Church Organ", "Órgano de Iglesia"],
+      ["Reed Organ", "Órgano de Lengüeta"],
+      ["Accordion", "Acordeón"],
+      ["Harmonica", "Armónica"],
+      ["Tango Accordion", "Bandoneón / Tango"],
+      // 25–32 Guitar
+      ["Acoustic Guitar (nylon)", "Guitarra Acústica (nylon)"],
+      ["Acoustic Guitar (steel)", "Guitarra Acústica (acero)"],
+      ["Electric Guitar (jazz)", "Guitarra Eléctrica (jazz)"],
+      ["Electric Guitar (clean)", "Guitarra Eléctrica (limpia)"],
+      ["Electric Guitar (muted)", "Guitarra Eléctrica (muted)"],
+      ["Overdriven Guitar", "Guitarra Overdrive"],
+      ["Distortion Guitar", "Guitarra Distorsionada"],
+      ["Guitar Harmonics", "Armónicos de Guitarra"],
+      // 33–40 Bass
+      ["Acoustic Bass", "Bajo Acústico"],
+      ["Electric Bass (finger)", "Bajo Eléctrico (dedos)"],
+      ["Electric Bass (pick)", "Bajo Eléctrico (púa)"],
+      ["Fretless Bass", "Bajo Fretless"],
+      ["Slap Bass 1", "Bajo Slap 1"],
+      ["Slap Bass 2", "Bajo Slap 2"],
+      ["Synth Bass 1", "Bajo Synth 1"],
+      ["Synth Bass 2", "Bajo Synth 2"],
+      // 41–48 Strings
+      ["Violin", "Violín"],
+      ["Viola", "Viola"],
+      ["Cello", "Violonchelo"],
+      ["Contrabass", "Contrabajo"],
+      ["Tremolo Strings", "Cuerdas Trémolo"],
+      ["Pizzicato Strings", "Cuerdas Pizzicato"],
+      ["Orchestral Harp", "Arpa Orquestal"],
+      ["Timpani", "Timbales Sinfónicos"],
+      // 49–56 Ensemble
+      ["String Ensemble 1", "Ensamble de Cuerdas 1"],
+      ["String Ensemble 2", "Ensamble de Cuerdas 2"],
+      ["Synth Strings 1", "Cuerdas Synth 1"],
+      ["Synth Strings 2", "Cuerdas Synth 2"],
+      ["Choir Aahs", "Coro Aahs"],
+      ["Voice Oohs", "Voz Oohs"],
+      ["Synth Voice", "Voz Synth"],
+      ["Orchestra Hit", "Golpe Orquestal"],
+      // 57–64 Brass
+      ["Trumpet", "Trompeta"],
+      ["Trombone", "Trombón"],
+      ["Tuba", "Tuba"],
+      ["Muted Trumpet", "Trompeta con Sordina"],
+      ["French Horn", "Corno Francés"],
+      ["Brass Section", "Sección de Metales"],
+      ["Synth Brass 1", "Metales Synth 1"],
+      ["Synth Brass 2", "Metales Synth 2"],
+      // 65–72 Reed
+      ["Soprano Sax", "Saxofón Soprano"],
+      ["Alto Sax", "Saxofón Alto"],
+      ["Tenor Sax", "Saxofón Tenor"],
+      ["Baritone Sax", "Saxofón Barítono"],
+      ["Oboe", "Oboe"],
+      ["English Horn", "Corno Inglés"],
+      ["Bassoon", "Fagot"],
+      ["Clarinet", "Clarinete"],
+      // 73–80 Pipe
+      ["Piccolo", "Flautín"],
+      ["Flute", "Flauta"],
+      ["Recorder", "Flauta Dulce"],
+      ["Pan Flute", "Flauta de Pan"],
+      ["Blown Bottle", "Botella Soplada"],
+      ["Shakuhachi", "Shakuhachi"],
+      ["Whistle", "Silbato"],
+      ["Ocarina", "Ocarina"],
+      // 81–88 Synth Lead
+      ["Lead 1 (square)", "Lead 1 (cuadrada)"],
+      ["Lead 2 (sawtooth)", "Lead 2 (diente sierra)"],
+      ["Lead 3 (calliope)", "Lead 3 (calíope)"],
+      ["Lead 4 (chiff)", "Lead 4 (chiff)"],
+      ["Lead 5 (charang)", "Lead 5 (charang)"],
+      ["Lead 6 (voice)", "Lead 6 (voz)"],
+      ["Lead 7 (fifths)", "Lead 7 (quintas)"],
+      ["Lead 8 (bass + lead)", "Lead 8 (bajo + lead)"],
+      // 89–96 Synth Pad
+      ["Pad 1 (new age)", "Pad 1 (new age)"],
+      ["Pad 2 (warm)", "Pad 2 (cálido)"],
+      ["Pad 3 (polysynth)", "Pad 3 (polysynth)"],
+      ["Pad 4 (choir)", "Pad 4 (coro)"],
+      ["Pad 5 (bowed)", "Pad 5 (frotado)"],
+      ["Pad 6 (metallic)", "Pad 6 (metálico)"],
+      ["Pad 7 (halo)", "Pad 7 (halo)"],
+      ["Pad 8 (sweep)", "Pad 8 (barrido)"],
+      // 97–104 Synth Effects
+      ["FX 1 (rain)", "FX 1 (lluvia)"],
+      ["FX 2 (soundtrack)", "FX 2 (banda sonora)"],
+      ["FX 3 (crystal)", "FX 3 (cristal)"],
+      ["FX 4 (atmosphere)", "FX 4 (atmósfera)"],
+      ["FX 5 (brightness)", "FX 5 (brillo)"],
+      ["FX 6 (goblins)", "FX 6 (duendes)"],
+      ["FX 7 (echoes)", "FX 7 (ecos)"],
+      ["FX 8 (sci-fi)", "FX 8 (ciencia ficción)"],
+      // 105–112 Ethnic
+      ["Sitar", "Sitar"],
+      ["Banjo", "Banjo"],
+      ["Shamisen", "Shamisen"],
+      ["Koto", "Koto"],
+      ["Kalimba", "Kalimba"],
+      ["Bag pipe", "Gaita"],
+      ["Fiddle", "Violín Folk"],
+      ["Shanai", "Shanai"],
+      // 113–120 Percussive
+      ["Tinkle Bell", "Campanilla"],
+      ["Agogo", "Agogó"],
+      ["Steel Drums", "Tambores Metálicos"],
+      ["Woodblock", "Caja China"],
+      ["Taiko Drum", "Tambor Taiko"],
+      ["Melodic Tom", "Tom Melódico"],
+      ["Synth Drum", "Batería Synth"],
+      ["Reverse Cymbal", "Platillo Invertido"],
+      // 121–128 Sound Effects
+      ["Guitar Fret Noise", "Ruido de Traste"],
+      ["Breath Noise", "Ruido de Respiración"],
+      ["Seashore", "Orilla del Mar"],
+      ["Bird Tweet", "Canto de Ave"],
+      ["Telephone Ring", "Timbre de Teléfono"],
+      ["Helicopter", "Helicóptero"],
+      ["Applause", "Aplausos"],
+      ["Gunshot", "Disparo"]
+    ];
+
+    // =========================================================================
+    // 4. OFFICIAL GM1 CHANNEL 10 PERCUSSION KEY MAP (NOTES 35–81)
+    // =========================================================================
+    const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    function noteToName(n) {
+      return NOTE_NAMES[n % 12] + (Math.floor(n / 12) - 1);
+    }
+
+    const DRUM_MAP = [
+      { note: 35, group: "kick-snare", en: "Acoustic Bass Drum", es: "Bombo Acústico" },
+      { note: 36, group: "kick-snare", en: "Bass Drum 1",        es: "Bombo 1 (Kick)" },
+      { note: 37, group: "kick-snare", en: "Side Stick",         es: "Aro / Side Stick" },
+      { note: 38, group: "kick-snare", en: "Acoustic Snare",     es: "Tarola Acústica" },
+      { note: 39, group: "kick-snare", en: "Hand Clap",          es: "Palmada (Clap)" },
+      { note: 40, group: "kick-snare", en: "Electric Snare",     es: "Tarola Eléctrica" },
+      { note: 41, group: "toms",       en: "Low Floor Tom",      es: "Tom de Piso Grave" },
+      { note: 42, group: "cymbals",    en: "Closed Hi-Hat",      es: "Hi-Hat Cerrado" },
+      { note: 43, group: "toms",       en: "High Floor Tom",     es: "Tom de Piso Agudo" },
+      { note: 44, group: "cymbals",    en: "Pedal Hi-Hat",       es: "Hi-Hat de Pedal" },
+      { note: 45, group: "toms",       en: "Low Tom",            es: "Tom Grave" },
+      { note: 46, group: "cymbals",    en: "Open Hi-Hat",        es: "Hi-Hat Abierto" },
+      { note: 47, group: "toms",       en: "Low-Mid Tom",        es: "Tom Medio-Grave" },
+      { note: 48, group: "toms",       en: "Hi-Mid Tom",         es: "Tom Medio-Agudo" },
+      { note: 49, group: "cymbals",    en: "Crash Cymbal 1",     es: "Platillo Crash 1" },
+      { note: 50, group: "toms",       en: "High Tom",           es: "Tom Agudo" },
+      { note: 51, group: "cymbals",    en: "Ride Cymbal 1",      es: "Platillo Ride 1" },
+      { note: 52, group: "cymbals",    en: "Chinese Cymbal",     es: "Platillo Chino" },
+      { note: 53, group: "cymbals",    en: "Ride Bell",          es: "Campana de Ride" },
+      { note: 54, group: "latin",      en: "Tambourine",         es: "Pandereta" },
+      { note: 55, group: "cymbals",    en: "Splash Cymbal",      es: "Platillo Splash" },
+      { note: 56, group: "latin",      en: "Cowbell",            es: "Cencerro" },
+      { note: 57, group: "cymbals",    en: "Crash Cymbal 2",     es: "Platillo Crash 2" },
+      { note: 58, group: "latin",      en: "Vibraslap",          es: "Vibraslap" },
+      { note: 59, group: "cymbals",    en: "Ride Cymbal 2",      es: "Platillo Ride 2" },
+      { note: 60, group: "latin",      en: "Hi Bongo",           es: "Bongó Agudo" },
+      { note: 61, group: "latin",      en: "Low Bongo",          es: "Bongó Grave" },
+      { note: 62, group: "latin",      en: "Mute Hi Conga",      es: "Conga Aguda Mute" },
+      { note: 63, group: "latin",      en: "Open Hi Conga",      es: "Conga Aguda Abierta" },
+      { note: 64, group: "latin",      en: "Low Conga",          es: "Conga Grave" },
+      { note: 65, group: "latin",      en: "High Timbale",       es: "Timbal Agudo" },
+      { note: 66, group: "latin",      en: "Low Timbale",        es: "Timbal Grave" },
+      { note: 67, group: "latin",      en: "High Agogo",         es: "Agogó Agudo" },
+      { note: 68, group: "latin",      en: "Low Agogo",          es: "Agogó Grave" },
+      { note: 69, group: "latin",      en: "Cabasa",             es: "Cabasa" },
+      { note: 70, group: "latin",      en: "Maracas",            es: "Maracas" },
+      { note: 71, group: "latin",      en: "Short Whistle",      es: "Silbato Corto" },
+      { note: 72, group: "latin",      en: "Long Whistle",       es: "Silbato Largo" },
+      { note: 73, group: "latin",      en: "Short Guiro",        es: "Güiro Corto" },
+      { note: 74, group: "latin",      en: "Long Guiro",         es: "Güiro Largo" },
+      { note: 75, group: "latin",      en: "Claves",             es: "Claves" },
+      { note: 76, group: "latin",      en: "Hi Wood Block",      es: "Bloque Madera Agudo" },
+      { note: 77, group: "latin",      en: "Low Wood Block",     es: "Bloque Madera Grave" },
+      { note: 78, group: "latin",      en: "Mute Cuica",         es: "Cuíca Mute" },
+      { note: 79, group: "latin",      en: "Open Cuica",         es: "Cuíca Abierta" },
+      { note: 80, group: "latin",      en: "Mute Triangle",      es: "Triángulo Mute" },
+      { note: 81, group: "latin",      en: "Open Triangle",      es: "Triángulo Abierto" }
+    ];
+
+    const GROUP_LABELS = {
+      "kick-snare": { es: "Bombo y Tarola", en: "Kick & Snare" },
+      "cymbals":    { es: "Platillos",      en: "Cymbals" },
+      "toms":       { es: "Toms",           en: "Toms" },
+      "latin":      { es: "Latina / Otros", en: "Latin / Other" }
+    };
+
+    // =========================================================================
+    // 5. CLEAN, STRICTLY MAPPED WEB AUDIO API ENGINE (MASTER GAIN = 0.35)
+    // =========================================================================
+    let audioCtx = null;
+    let masterGain = null;
+    let noiseBuffer = null;
+    let pinkBuffer = null;
+    let softClipCurve = null;
+
+    function getAudioCtx() {
+      if (!state.audioOn) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+
+        // Master limiter/gain set strictly to 0.35 to prevent clipping
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.35;
+        masterGain.connect(audioCtx.destination);
+
+        // White noise buffer (1.8s)
+        const len = Math.floor(audioCtx.sampleRate * 1.8);
+        noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const wData = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) wData[i] = Math.random() * 2 - 1;
+
+        // Soft pink-ish noise buffer for Seashore & Breath
+        pinkBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const pData = pinkBuffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + white * 0.029;
+          b1 = 0.985 * b1 + white * 0.032;
+          b2 = 0.950 * b2 + white * 0.048;
+          pData[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + white * 0.18) * 1.5));
+        }
+
+        // Gentle soft-clip waveshaper curve
+        softClipCurve = new Float32Array(256);
+        for (let i = 0; i < 256; i++) {
+          const x = (i * 2) / 256 - 1;
+          softClipCurve[i] = Math.tanh(x * 2.2);
+        }
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playOsc(ctx, time, freq, wave, dur, att, vol, detune = 0, cutStart = 4000, cutEnd = 4000, q = 0.7) {
+      const o = ctx.createOscillator();
+      const flt = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      o.type = wave;
+      o.frequency.setValueAtTime(freq, time);
+      if (detune) o.detune.setValueAtTime(detune, time);
+      flt.type = "lowpass";
+      flt.Q.setValueAtTime(q, time);
+      flt.frequency.setValueAtTime(cutStart, time);
+      if (cutEnd !== cutStart) {
+        flt.frequency.exponentialRampToValueAtTime(Math.max(60, cutEnd), time + dur * 0.85);
+      }
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol, time + att);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+      o.connect(flt);
+      flt.connect(g);
+      g.connect(masterGain);
+      o.start(time);
+      o.stop(time + dur + 0.04);
+    }
+
+    function playFM(ctx, time, freq, modRatio, modIndex, modDecay, dur, att, vol) {
+      const car = ctx.createOscillator();
+      const mod = ctx.createOscillator();
+      const mg = ctx.createGain();
+      const g = ctx.createGain();
+      car.type = "sine";
+      mod.type = "sine";
+      car.frequency.setValueAtTime(freq, time);
+      mod.frequency.setValueAtTime(freq * modRatio, time);
+      mg.gain.setValueAtTime(freq * modIndex, time);
+      mg.gain.exponentialRampToValueAtTime(0.01, time + modDecay);
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol, time + att);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+      mod.connect(mg);
+      mg.connect(car.frequency);
+      car.connect(g);
+      g.connect(masterGain);
+      car.start(time);
+      mod.start(time);
+      car.stop(time + dur + 0.04);
+      mod.stop(time + dur + 0.04);
+    }
+
+    function playNoise(ctx, time, dur, type, freq, q, vol, usePink = false) {
+      const src = ctx.createBufferSource();
+      src.buffer = usePink ? pinkBuffer : noiseBuffer;
+      const flt = ctx.createBiquadFilter();
+      flt.type = type;
+      flt.frequency.setValueAtTime(freq, time);
+      if (q) flt.Q.setValueAtTime(q, time);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol, time + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+      src.connect(flt);
+      flt.connect(g);
+      g.connect(masterGain);
+      src.start(time);
+      src.stop(time + dur + 0.03);
+    }
+
+    function playPitchDrop(ctx, time, startF, endF, dur, vol, clickFreq = 0) {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(startF, time);
+      o.frequency.exponentialRampToValueAtTime(Math.max(25, endF), time + Math.min(dur * 0.65, 0.14));
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol, time + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+      o.connect(g);
+      g.connect(masterGain);
+      o.start(time);
+      o.stop(time + dur + 0.03);
+      if (clickFreq > 0) {
+        playNoise(ctx, time, 0.02, "bandpass", clickFreq, 2.0, vol * 0.25);
+      }
+    }
+
+    function playMetallic(ctx, time, dur, baseF, hpF, vol, noiseVol) {
+      const ratios = [1, 1.342, 1.613, 2.075, 2.526];
+      const hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(hpF, time);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.linearRampToValueAtTime(vol, time + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+      hp.connect(g);
+      g.connect(masterGain);
+      ratios.forEach((r) => {
+        const o = ctx.createOscillator();
+        o.type = "square";
+        o.frequency.setValueAtTime(baseF * r, time);
+        const og = ctx.createGain();
+        og.gain.value = 0.18;
+        o.connect(og);
+        og.connect(hp);
+        o.start(time);
+        o.stop(time + dur + 0.03);
+      });
+      if (noiseVol > 0) {
+        playNoise(ctx, time, dur, "highpass", hpF * 1.1, 0.7, noiseVol);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // A. STRICT GM1 MELODIC SYNTHESIS (PC 1–128, prog0 = 0..127)
+    // -------------------------------------------------------------------------
+    function playInstrumentPreview(prog0) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const t = ctx.currentTime;
+      const pc = prog0 + 1;
+      const c4 = 261.63;
+
+      // PC 1–8: PIANOS (Distinct, non-overlapping recipes)
+      if (pc === 1) {
+        // Acoustic Grand: warm sine + triangle + 2nd harmonic, LPF 2200 -> 500Hz
+        playOsc(ctx, t, c4, "sine", 0.95, 0.006, 0.48, 0, 2200, 500);
+        playOsc(ctx, t, c4, "triangle", 0.85, 0.006, 0.34, 1.5, 2200, 500);
+        playOsc(ctx, t, c4 * 2, "sine", 0.48, 0.005, 0.16, 0, 2200, 500);
+      } else if (pc === 2) {
+        // Bright Acoustic: saw + triangle, LPF 4000 -> 1000Hz
+        playOsc(ctx, t, c4, "sawtooth", 0.85, 0.005, 0.28, 0, 4000, 1000);
+        playOsc(ctx, t, c4, "triangle", 0.85, 0.005, 0.36, 2, 4000, 1000);
+      } else if (pc === 3) {
+        // Electric Grand: warm body + short metallic FM ping
+        playOsc(ctx, t, c4, "triangle", 0.85, 0.006, 0.40, 0, 2600, 700);
+        playFM(ctx, t, c4, 3.0, 1.6, 0.16, 0.45, 0.003, 0.28);
+      } else if (pc === 4) {
+        // Honky-Tonk: two detuned triangles (-12 and +12 cents)
+        playOsc(ctx, t, c4, "triangle", 0.88, 0.006, 0.36, -12, 3200, 900);
+        playOsc(ctx, t, c4, "triangle", 0.88, 0.006, 0.36, +12, 3200, 900);
+      } else if (pc === 5) {
+        // Electric Piano 1 (Rhodes): pure sine body + gentle FM tine bell (ratio 14)
+        playOsc(ctx, t, c4, "sine", 0.95, 0.008, 0.48, 0, 1800, 800);
+        playFM(ctx, t, c4, 14, 0.8, 0.22, 0.52, 0.004, 0.20);
+      } else if (pc === 6) {
+        // Electric Piano 2 (DX7): crisp FM bell-epiano (ratio 1, bright decay)
+        playFM(ctx, t, c4, 1, 2.8, 0.42, 0.95, 0.003, 0.48);
+        playFM(ctx, t, c4 * 2, 1, 1.2, 0.20, 0.40, 0.003, 0.16);
+      } else if (pc === 7) {
+        // Harpsichord: plucked sawtooth, bright static filter, short release
+        playOsc(ctx, t, c4, "sawtooth", 0.45, 0.003, 0.32, 0, 4800, 4800);
+        playOsc(ctx, t, c4 * 2, "sawtooth", 0.38, 0.003, 0.14, 2, 5200, 5200);
+      } else if (pc === 8) {
+        // Clavi: narrow funky twang via resonant bandpass on saw/square
+        const o = ctx.createOscillator();
+        const bp = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        o.type = "sawtooth";
+        o.frequency.setValueAtTime(c4, t);
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(1400, t);
+        bp.frequency.exponentialRampToValueAtTime(620, t + 0.28);
+        bp.Q.value = 3.2;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.65, t + 0.003);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+        o.connect(bp); bp.connect(g); g.connect(masterGain);
+        o.start(t); o.stop(t + 0.39);
+      }
+
+      // PC 9–16: CHROMATIC PERCUSSION
+      else if (pc <= 16) {
+        if (pc === 9)  playFM(ctx, t, 523.25, 4.0, 0.6, 0.4, 0.85, 0.003, 0.42); // Celesta
+        if (pc === 10) playFM(ctx, t, 1046.5, 3.0, 0.9, 0.35, 0.75, 0.002, 0.36); // Glockenspiel
+        if (pc === 11) playFM(ctx, t, 783.99, 2.756, 0.7, 0.45, 0.9, 0.002, 0.36); // Music Box
+        if (pc === 12) { // Vibraphone with gentle tremolo
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          const lfo = ctx.createOscillator();
+          const lg = ctx.createGain();
+          o.type = "sine"; o.frequency.value = 392.0;
+          lfo.frequency.value = 5.5; lg.gain.value = 0.14;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.45, t + 0.005);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 1.05);
+          lfo.connect(lg); lg.connect(g.gain);
+          o.connect(g); g.connect(masterGain);
+          o.start(t); lfo.start(t); o.stop(t + 1.08); lfo.stop(t + 1.08);
+        }
+        if (pc === 13) { // Marimba (warm woody sine + 4th harmonic)
+          playOsc(ctx, t, 261.63, "sine", 0.34, 0.004, 0.55, 0, 1200, 600);
+          playOsc(ctx, t, 261.63 * 4, "sine", 0.08, 0.003, 0.18, 0, 2800, 1400);
+        }
+        if (pc === 14) { // Xylophone (bright short high click)
+          playOsc(ctx, t, 523.25, "triangle", 0.22, 0.002, 0.48, 0, 4200, 1800);
+          playOsc(ctx, t, 523.25 * 3, "sine", 0.07, 0.002, 0.22, 0, 5000, 2500);
+        }
+        if (pc === 15) { // Tubular Bells
+          playFM(ctx, t, 196.0, 2.756, 1.8, 0.65, 1.2, 0.004, 0.42);
+        }
+        if (pc === 16) { // Dulcimer
+          playOsc(ctx, t, 329.63, "triangle", 0.62, 0.004, 0.38, -4, 3400, 1100);
+          playOsc(ctx, t, 329.63, "sawtooth", 0.52, 0.004, 0.16, +4, 3400, 1100);
+        }
+      }
+
+      // PC 17–24: ORGAN (Additive drawbar sine harmonics)
+      else if (pc <= 24) {
+        const sub = pc - 17;
+        const baseF = pc === 20 ? 130.81 : c4;
+        const harmonics = pc >= 22
+          ? [1, 2, 3]
+          : [0.5, 1, 1.5, 2, 3, 4];
+        harmonics.forEach((h, i) => {
+          const w = pc >= 22 ? "sawtooth" : "sine";
+          playOsc(ctx, t, baseF * h, w, 0.72, 0.015, 0.20 / (i * 0.45 + 1), sub * 0.6, 2800 + sub * 180, 2800 + sub * 180);
+        });
+      }
+
+      // PC 25–32: GUITAR (Plucked envelopes; gentle soft-clip for Overdrive/Distortion)
+      else if (pc <= 32) {
+        const g3 = 196.0;
+        const isSoftClip = pc === 30 || pc === 31;
+        if (isSoftClip) {
+          const o = ctx.createOscillator();
+          const ws = ctx.createWaveShaper();
+          const flt = ctx.createBiquadFilter();
+          const g = ctx.createGain();
+          o.type = "sawtooth";
+          o.frequency.setValueAtTime(g3, t);
+          ws.curve = softClipCurve;
+          flt.type = "lowpass";
+          flt.frequency.setValueAtTime(pc === 30 ? 2200 : 2800, t);
+          flt.frequency.exponentialRampToValueAtTime(800, t + 0.65);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.42, t + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.75);
+          o.connect(ws); ws.connect(flt); flt.connect(g); g.connect(masterGain);
+          o.start(t); o.stop(t + 0.78);
+        } else {
+          const cut = pc === 25 ? 1600 : pc === 26 ? 2600 : pc === 27 ? 1200 : pc === 28 ? 3000 : pc === 29 ? 1400 : 4200;
+          const dur = pc === 29 ? 0.20 : 0.72;
+          playOsc(ctx, t, pc === 32 ? 392.0 : g3, pc === 25 || pc === 27 ? "triangle" : "sawtooth", dur, 0.004, 0.42, 0, cut, 360);
+        }
+      }
+
+      // PC 33–40: BASS (Low C2/E2 register)
+      else if (pc <= 40) {
+        const c2 = 65.41;
+        const e2 = 82.41;
+        const f = pc % 2 === 1 ? c2 : e2;
+        if (pc <= 36) {
+          playOsc(ctx, t, f, "triangle", 0.58, 0.006, 0.65, 0, pc === 35 ? 1400 : 850, 220);
+        } else if (pc === 37 || pc === 38) {
+          playOsc(ctx, t, f, "sawtooth", 0.45, 0.004, 0.52, 0, 2200, 320);
+        } else {
+          // Synth Bass filter sweep
+          playOsc(ctx, t, f, "sawtooth", 0.55, 0.005, 0.52, 0, 2600, 240, 4.0);
+        }
+      }
+
+      // PC 41–48: STRINGS (Slow bowed attack 0.12s–0.25s + smooth LPF)
+      else if (pc <= 48) {
+        if (pc === 46) {
+          playOsc(ctx, t, 329.63, "triangle", 0.20, 0.004, 0.52, 0, 1800, 450); // Pizzicato
+        } else if (pc === 47) { // Orchestral Harp arpeggio
+          [261.63, 329.63, 392.0, 523.25].forEach((n, i) => {
+            playOsc(ctx, t + i * 0.06, n, "triangle", 0.65, 0.006, 0.30, 0, 2400, 700);
+          });
+        } else if (pc === 48) { // Timpani
+          playPitchDrop(ctx, t, 118, 92, 0.72, 0.68, 400);
+        } else {
+          const f = pc === 43 ? 130.81 : pc === 44 ? 65.41 : pc === 42 ? 220.0 : 329.63;
+          playOsc(ctx, t, f, "sawtooth", 0.95, 0.16, 0.28, -4, 1800, 1400);
+          playOsc(ctx, t, f, "triangle", 0.95, 0.18, 0.28, +4, 1800, 1400);
+        }
+      }
+
+      // PC 49–56: ENSEMBLE (Slow pad attack / formant choir)
+      else if (pc <= 56) {
+        if (pc >= 53 && pc <= 55) {
+          // Choir / Voice gentle formant bandpass
+          const o = ctx.createOscillator();
+          const bp = ctx.createBiquadFilter();
+          const g = ctx.createGain();
+          o.type = "sawtooth"; o.frequency.value = c4;
+          bp.type = "bandpass"; bp.frequency.value = pc === 54 ? 520 : 880; bp.Q.value = 2.8;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.42, t + 0.18);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.95);
+          o.connect(bp); bp.connect(g); g.connect(masterGain);
+          o.start(t); o.stop(t + 1.0);
+        } else if (pc === 56) {
+          // Orchestra Hit
+          [130.81, 196.0, 261.63, 329.63].forEach((n) => {
+            playOsc(ctx, t, n, "sawtooth", 0.32, 0.008, 0.20, 0, 3200, 900);
+          });
+        } else {
+          playOsc(ctx, t, c4, "sawtooth", 1.05, 0.22, 0.22, -7, 1700, 1400);
+          playOsc(ctx, t, c4, "sawtooth", 1.05, 0.24, 0.22, +7, 1700, 1400);
+        }
+      }
+
+      // PC 57–64: BRASS (Quick brassy LPF envelope sweep)
+      else if (pc <= 64) {
+        const f = pc === 59 ? 110.0 : pc === 58 ? 164.81 : 220.0;
+        const o = ctx.createOscillator();
+        const flt = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        o.type = "sawtooth"; o.frequency.setValueAtTime(f, t);
+        flt.type = "lowpass";
+        flt.frequency.setValueAtTime(380, t);
+        flt.frequency.exponentialRampToValueAtTime(pc === 60 ? 1800 : 3200, t + 0.09);
+        flt.frequency.exponentialRampToValueAtTime(1100, t + 0.65);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.38, t + 0.06);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
+        o.connect(flt); flt.connect(g); g.connect(masterGain);
+        o.start(t); o.stop(t + 0.75);
+      }
+
+      // PC 65–72: REED (Triangle/square + gentle LPF + light vibrato)
+      else if (pc <= 72) {
+        const f = pc === 68 || pc === 71 ? 146.83 : 293.66;
+        const o = ctx.createOscillator();
+        const lfo = ctx.createOscillator();
+        const lg = ctx.createGain();
+        const flt = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        o.type = pc === 72 ? "square" : "triangle";
+        o.frequency.value = f;
+        lfo.frequency.value = 5.2; lg.gain.value = 2.8;
+        lfo.connect(lg); lg.connect(o.frequency);
+        flt.type = "lowpass"; flt.frequency.value = 1800;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.42, t + 0.06);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.68);
+        o.connect(flt); flt.connect(g); g.connect(masterGain);
+        o.start(t); lfo.start(t); o.stop(t + 0.72); lfo.stop(t + 0.72);
+      }
+
+      // PC 73–80: PIPE (Pure sine/triangle + soft breath puff)
+      else if (pc <= 80) {
+        const f = pc === 73 ? 880.0 : pc === 74 ? 523.25 : pc === 79 ? 1046.5 : 392.0;
+        playOsc(ctx, t, f, pc === 75 ? "triangle" : "sine", 0.68, 0.05, 0.42, 0, 3200, 3200);
+        playNoise(ctx, t, 0.09, "bandpass", f * 2, 2.5, 0.08, true);
+      }
+
+      // PC 81–88: SYNTH LEAD
+      else if (pc <= 88) {
+        const f = 329.63;
+        if (pc === 81) playOsc(ctx, t, f, "square", 0.62, 0.008, 0.30, 0, 3400, 1400);
+        else if (pc === 82) playOsc(ctx, t, f, "sawtooth", 0.62, 0.008, 0.34, 0, 3800, 1200);
+        else if (pc === 87) {
+          playOsc(ctx, t, f, "sawtooth", 0.62, 0.008, 0.24, 0, 3200, 1200);
+          playOsc(ctx, t, f * 1.5, "sawtooth", 0.62, 0.008, 0.20, 0, 3200, 1200);
+        } else if (pc === 88) {
+          playOsc(ctx, t, f * 0.5, "sawtooth", 0.62, 0.008, 0.28, 0, 2000, 600);
+          playOsc(ctx, t, f, "square", 0.62, 0.008, 0.22, 2, 3400, 1200);
+        } else {
+          playOsc(ctx, t, f, "sawtooth", 0.62, 0.01, 0.26, -5, 3200, 1400);
+          playOsc(ctx, t, f, "triangle", 0.62, 0.01, 0.26, +5, 3200, 1400);
+        }
+      }
+
+      // PC 89–96: SYNTH PAD (Soft slow-attack detuned triangle/sine)
+      else if (pc <= 96) {
+        const chord = [261.63, 329.63, 392.0];
+        chord.forEach((n, i) => {
+          playOsc(ctx, t, n, i === 0 ? "triangle" : "sine", 1.15, 0.28, 0.22, (i - 1) * 6, 1600, 900);
+        });
+      }
+
+      // PC 97–104: SYNTH EFFECTS (Musical gentle sweeps)
+      else if (pc <= 104) {
+        const f = 220 + (pc - 97) * 35;
+        const o = ctx.createOscillator();
+        const flt = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        o.type = pc % 2 === 0 ? "triangle" : "sine";
+        o.frequency.setValueAtTime(f, t);
+        o.frequency.exponentialRampToValueAtTime(f * (pc < 101 ? 1.8 : 0.65), t + 0.72);
+        flt.type = "lowpass"; flt.frequency.value = 1800;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.32, t + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+        o.connect(flt); flt.connect(g); g.connect(masterGain);
+        o.start(t); o.stop(t + 0.9);
+      }
+
+      // PC 105–112: ETHNIC
+      else if (pc <= 112) {
+        if (pc === 109) { // Kalimba
+          playOsc(ctx, t, 392.0, "sine", 0.55, 0.003, 0.48, 0, 2600, 1200);
+        } else if (pc === 110) { // Bagpipe drone + chanter
+          playOsc(ctx, t, 146.83, "sawtooth", 0.85, 0.04, 0.14, 0, 1400, 1400);
+          playOsc(ctx, t, 293.66, "sawtooth", 0.85, 0.04, 0.22, 2, 2000, 2000);
+        } else if (pc === 111) { // Fiddle
+          playOsc(ctx, t, 329.63, "sawtooth", 0.72, 0.09, 0.28, 0, 2400, 1800);
+        } else { // Plucked Sitar/Banjo/Shamisen/Koto/Shanai
+          const f = 261.63 + (pc - 105) * 22;
+          playOsc(ctx, t, f, "sawtooth", 0.48, 0.004, 0.30, 0, 3200, 900);
+          playOsc(ctx, t, f * 1.5, "triangle", 0.32, 0.004, 0.14, 3, 2800, 900);
+        }
+      }
+
+      // PC 113–120: PERCUSSIVE
+      else if (pc <= 120) {
+        if (pc === 113) playFM(ctx, t, 1200, 2.5, 0.8, 0.25, 0.55, 0.002, 0.32); // Tinkle Bell
+        if (pc === 114) playOsc(ctx, t, 880, "triangle", 0.22, 0.003, 0.42, 0, 2400, 1200); // Agogo
+        if (pc === 115) playFM(ctx, t, 392, 2.0, 0.9, 0.22, 0.55, 0.004, 0.38); // Steel Drums
+        if (pc === 116) playPitchDrop(ctx, t, 1180, 960, 0.08, 0.48, 2200); // Woodblock
+        if (pc === 117) playPitchDrop(ctx, t, 102, 58, 0.55, 0.65, 500); // Taiko
+        if (pc === 118) playPitchDrop(ctx, t, 200, 130, 0.32, 0.55, 700); // Melodic Tom
+        if (pc === 119) playPitchDrop(ctx, t, 320, 75, 0.26, 0.52); // Synth Drum
+        if (pc === 120) { // Reverse Cymbal gentle swell
+          const src = ctx.createBufferSource(); src.buffer = pinkBuffer;
+          const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 3200;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.32, t + 0.72);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.78);
+          src.connect(hp); hp.connect(g); g.connect(masterGain);
+          src.start(t); src.stop(t + 0.82);
+        }
+      }
+
+      // PC 121–128: SOUND EFFECTS (Clean, gentle, recognizable)
+      else {
+        if (pc === 121) playNoise(ctx, t, 0.14, "bandpass", 2300, 4.0, 0.28); // Guitar Fret Noise
+        if (pc === 122) playNoise(ctx, t, 0.55, "bandpass", 1100, 1.4, 0.28, true); // Breath Noise
+        if (pc === 123) { // Seashore gentle pink wave
+          const src = ctx.createBufferSource(); src.buffer = pinkBuffer;
+          const lp = ctx.createBiquadFilter(); lp.type = "lowpass";
+          lp.frequency.setValueAtTime(280, t);
+          lp.frequency.exponentialRampToValueAtTime(1100, t + 0.55);
+          lp.frequency.exponentialRampToValueAtTime(280, t + 1.25);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.35, t + 0.5);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 1.3);
+          src.connect(lp); lp.connect(g); g.connect(masterGain);
+          src.start(t); src.stop(t + 1.35);
+        }
+        if (pc === 124) { // Bird Tweet sine chirp
+          for (let i = 0; i < 3; i++) {
+            const st = t + i * 0.16;
+            const o = ctx.createOscillator(); const g = ctx.createGain();
+            o.type = "sine";
+            o.frequency.setValueAtTime(2400 + i * 220, st);
+            o.frequency.exponentialRampToValueAtTime(3800, st + 0.06);
+            o.frequency.exponentialRampToValueAtTime(2700, st + 0.12);
+            g.gain.setValueAtTime(0.0001, st);
+            g.gain.linearRampToValueAtTime(0.24, st + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, st + 0.13);
+            o.connect(g); g.connect(masterGain); o.start(st); o.stop(st + 0.15);
+          }
+        }
+        if (pc === 125) { // Telephone Ring dual-tone (440 + 480Hz)
+          for (let i = 0; i < 2; i++) {
+            const st = t + i * 0.30;
+            playOsc(ctx, st, 440, "sine", 0.22, 0.01, 0.22);
+            playOsc(ctx, st, 480, "sine", 0.22, 0.01, 0.22);
+          }
+        }
+        if (pc === 126) { // Helicopter soft rhythmic pulse
+          const src = ctx.createBufferSource(); src.buffer = pinkBuffer;
+          const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 380;
+          const lfo = ctx.createOscillator(); const lg = ctx.createGain();
+          lfo.frequency.value = 10.5; lg.gain.value = 0.22;
+          const g = ctx.createGain(); g.gain.value = 0.26;
+          lfo.connect(lg); lg.connect(g.gain);
+          src.connect(lp); lp.connect(g); g.connect(masterGain);
+          lfo.start(t); src.start(t); lfo.stop(t + 1.0); src.stop(t + 1.0);
+        }
+        if (pc === 127) { // Applause gentle multi-burst filtered noise
+          for (let i = 0; i < 20; i++) {
+            playNoise(ctx, t + Math.random() * 0.78, 0.04, "bandpass", 1050 + Math.random() * 1100, 1.8, 0.18);
+          }
+        }
+        if (pc === 128) { // Gunshot quick soft low-mid punch
+          playNoise(ctx, t, 0.26, "lowpass", 1600, 0.8, 0.45);
+          playPitchDrop(ctx, t, 120, 38, 0.24, 0.55);
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // B. STRICT GM1 CHANNEL 10 PERCUSSION (NOTES 35–81)
+    // -------------------------------------------------------------------------
+    function playDrumNote(note) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const t = ctx.currentTime;
+
+      switch (note) {
+        case 35: playPitchDrop(ctx, t, 138, 40, 0.36, 0.72, 850); break; // Acoustic Bass Drum
+        case 36: playPitchDrop(ctx, t, 145, 42, 0.30, 0.76, 1200); break; // Bass Drum 1
+        case 37: // Side Stick
+          playNoise(ctx, t, 0.022, "bandpass", 1800, 5.5, 0.42);
+          playPitchDrop(ctx, t, 380, 290, 0.045, 0.28);
+          break;
+        case 38: // Acoustic Snare
+          playPitchDrop(ctx, t, 185, 110, 0.14, 0.48);
+          playNoise(ctx, t, 0.19, "highpass", 1200, 0.7, 0.38);
+          break;
+        case 39: // Hand Clap: 4 staggered soft bandpass bursts (10ms apart, ~1200Hz)
+          for (let i = 0; i < 4; i++) {
+            playNoise(ctx, t + i * 0.010, 0.026, "bandpass", 1200 + i * 40, 2.2, 0.36);
+          }
+          playNoise(ctx, t + 0.040, 0.18, "bandpass", 1220, 1.6, 0.28);
+          break;
+        case 40: // Electric Snare
+          playPitchDrop(ctx, t, 220, 125, 0.13, 0.50);
+          playNoise(ctx, t, 0.22, "highpass", 1500, 0.8, 0.42);
+          break;
+        // Toms strictly ordered lowest (80Hz) to highest (210Hz)
+        case 41: playPitchDrop(ctx, t, 98,  80,  0.34, 0.62, 650); break;
+        case 42: playMetallic(ctx, t, 0.055, 320, 7400, 0.20, 0.16); break; // Closed HH
+        case 43: playPitchDrop(ctx, t, 122, 100, 0.30, 0.60, 720); break;
+        case 44: playMetallic(ctx, t, 0.080, 340, 7600, 0.20, 0.16); break; // Pedal HH
+        case 45: playPitchDrop(ctx, t, 146, 120, 0.27, 0.58, 790); break;
+        case 46: playMetallic(ctx, t, 0.320, 320, 6800, 0.22, 0.18); break; // Open HH
+        case 47: playPitchDrop(ctx, t, 175, 145, 0.24, 0.56, 860); break;
+        case 48: playPitchDrop(ctx, t, 208, 175, 0.21, 0.54, 940); break;
+        case 49: playMetallic(ctx, t, 0.85, 290, 5000, 0.20, 0.24); break; // Crash 1
+        case 50: playPitchDrop(ctx, t, 248, 210, 0.18, 0.52, 1020); break;
+        case 51: playMetallic(ctx, t, 0.55, 410, 6200, 0.18, 0.12); break; // Ride 1
+        case 52: playMetallic(ctx, t, 0.78, 240, 3600, 0.20, 0.26); break; // Chinese
+        case 53: // Ride Bell
+          playFM(ctx, t, 1600, 2.0, 0.7, 0.25, 0.45, 0.002, 0.28);
+          playMetallic(ctx, t, 0.28, 480, 6500, 0.10, 0.08);
+          break;
+        case 54: // Tambourine
+          for (let i = 0; i < 4; i++) {
+            playNoise(ctx, t + i * 0.015, 0.055, "highpass", 6400 + i * 300, 1.8, 0.20);
+          }
+          break;
+        case 55: playMetallic(ctx, t, 0.34, 360, 5600, 0.20, 0.20); break; // Splash
+        case 56: // Cowbell (classic dual square 540Hz + 800Hz)
+          playOsc(ctx, t, 540, "square", 0.22, 0.002, 0.22, 0, 1400, 750, 2.5);
+          playOsc(ctx, t, 800, "square", 0.22, 0.002, 0.22, 0, 1400, 750, 2.5);
+          break;
+        case 57: playMetallic(ctx, t, 0.95, 315, 5200, 0.20, 0.26); break; // Crash 2
+        case 58: { // Vibraslap
+          const src = ctx.createBufferSource(); src.buffer = noiseBuffer;
+          const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.setValueAtTime(1800, t); bp.Q.value = 3.0;
+          const lfo = ctx.createOscillator(); const lg = ctx.createGain();
+          lfo.frequency.value = 30; lg.gain.value = 0.20;
+          const g = ctx.createGain(); g.gain.setValueAtTime(0.24, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+          lfo.connect(lg); lg.connect(g.gain);
+          src.connect(bp); bp.connect(g); g.connect(masterGain);
+          lfo.start(t); src.start(t); lfo.stop(t + 0.58); src.stop(t + 0.58);
+          break;
+        }
+        case 59: playMetallic(ctx, t, 0.62, 445, 6500, 0.18, 0.14); break; // Ride 2
+        // Bongos, Congas, Timbales (pitched high-to-low)
+        case 60: playPitchDrop(ctx, t, 420, 350, 0.15, 0.52, 2000); break; // Hi Bongo
+        case 61: playPitchDrop(ctx, t, 285, 230, 0.20, 0.54, 1600); break; // Low Bongo
+        case 62: playPitchDrop(ctx, t, 330, 270, 0.09, 0.44, 2200); break; // Mute Hi Conga
+        case 63: playPitchDrop(ctx, t, 295, 235, 0.24, 0.54, 1800); break; // Open Hi Conga
+        case 64: playPitchDrop(ctx, t, 215, 165, 0.30, 0.58, 1300); break; // Low Conga
+        case 65: playPitchDrop(ctx, t, 390, 300, 0.22, 0.50, 2400); break; // Hi Timbale
+        case 66: playPitchDrop(ctx, t, 260, 195, 0.26, 0.52, 1900); break; // Low Timbale
+        case 67: playOsc(ctx, t, 1080, "triangle", 0.20, 0.002, 0.34); break; // Hi Agogo
+        case 68: playOsc(ctx, t, 810,  "triangle", 0.22, 0.002, 0.34); break; // Low Agogo
+        case 69: playNoise(ctx, t, 0.085, "highpass", 5200, 1.8, 0.24); break; // Cabasa
+        case 70: playNoise(ctx, t, 0.060, "highpass", 6400, 1.2, 0.24); break; // Maracas
+        case 71:
+        case 72: { // Whistle
+          const dur = note === 71 ? 0.16 : 0.44;
+          const o = ctx.createOscillator(); const lfo = ctx.createOscillator();
+          const lg = ctx.createGain(); const g = ctx.createGain();
+          o.type = "sine"; o.frequency.value = 2450;
+          lfo.frequency.value = 32; lg.gain.value = 85;
+          lfo.connect(lg); lg.connect(o.frequency);
+          g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.22, t + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.connect(g); g.connect(masterGain);
+          o.start(t); lfo.start(t); o.stop(t + dur + 0.03); lfo.stop(t + dur + 0.03);
+          break;
+        }
+        case 73:
+        case 74: { // Guiro
+          const steps = note === 73 ? 4 : 8;
+          for (let i = 0; i < steps; i++) {
+            playNoise(ctx, t + i * 0.030, 0.022, "bandpass", 2800 + (i % 2) * 320, 5.0, 0.28);
+          }
+          break;
+        }
+        case 75: playOsc(ctx, t, 2500, "sine", 0.045, 0.001, 0.44); break; // Claves
+        case 76: playPitchDrop(ctx, t, 1200, 1020, 0.075, 0.46, 2200); break; // Hi Wood Block
+        case 77: playPitchDrop(ctx, t, 880,  740,  0.085, 0.46, 1800); break; // Low Wood Block
+        case 78:
+        case 79: { // Cuica
+          const o = ctx.createOscillator(); const bp = ctx.createBiquadFilter(); const g = ctx.createGain();
+          o.type = "sawtooth";
+          o.frequency.setValueAtTime(note === 78 ? 320 : 280, t);
+          o.frequency.exponentialRampToValueAtTime(note === 78 ? 500 : 700, t + 0.16);
+          bp.type = "bandpass"; bp.frequency.value = 900; bp.Q.value = 4.5;
+          g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.26, t + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + (note === 78 ? 0.18 : 0.32));
+          o.connect(bp); bp.connect(g); g.connect(masterGain);
+          o.start(t); o.stop(t + 0.35);
+          break;
+        }
+        case 80:
+        case 81: { // Triangle
+          const dur = note === 80 ? 0.10 : 0.95;
+          [4200, 6150, 7920].forEach((f, idx) => {
+            playOsc(ctx, t, f, "sine", dur, 0.002, 0.16 / (idx + 1));
+          });
+          break;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. STATE & HELPERS
+    // =========================================================================
+    const state = {
+      lang: "es",
+      audioOn: true,
+      search: "",
+      familyFilter: "all",
+      selectedProg0: 0,
+      drumGroup: "all",
+      selectedDrumNote: 36
+    };
+
+    function toHex(n) {
+      return "0x" + (n & 0xFF).toString(16).toUpperCase().padStart(2, "0");
+    }
+
+    function announce(msg) {
+      const region = document.getElementById("sr-live");
+      if (!region) return;
+      region.textContent = "";
+      setTimeout(() => { region.textContent = msg; }, 15);
+    }
+
+    // =========================================================================
+    // 7. RENDER FUNCTIONS
+    // =========================================================================
+    function renderFamilySelect() {
+      const sel = document.getElementById("family-select");
+      const t = I18N[state.lang];
+      const isEs = state.lang === "es";
+      const currentVal = state.familyFilter;
+      sel.innerHTML = `<option value="all">${t.allFamiliesOpt}</option>`;
+      FAMILIES.forEach((f) => {
+        const opt = document.createElement("option");
+        opt.value = String(f.id);
+        opt.textContent = `${f.range} · ${isEs ? f.es : f.en}`;
+        sel.appendChild(opt);
+      });
+      sel.value = currentVal;
+    }
+
+    function updateInstrumentInspector(prog0) {
+      const isEs = state.lang === "es";
+      const inst = GM_INSTRUMENTS[prog0];
+      const fam = FAMILIES[Math.floor(prog0 / 8)];
+      const pc1 = prog0 + 1;
+      document.getElementById("insp-inst-name").textContent = `#${pc1} · ${isEs ? inst[1] : inst[0]}`;
+      document.getElementById("insp-inst-family").textContent = `${isEs ? fam.es : fam.en} (${fam.range})`;
+      document.getElementById("insp-inst-dec").textContent = `PC ${pc1} / ${prog0}`;
+      document.getElementById("insp-inst-hex").textContent = `0xC0 ${toHex(prog0)}`;
+    }
+
+    function renderInstrumentsTable() {
+      const tbody = document.getElementById("inst-tbody");
+      const isEs = state.lang === "es";
+      const t = I18N[state.lang];
+      const q = state.search.trim().toLowerCase();
+
+      const filtered = [];
+      for (let i = 0; i < 128; i++) {
+        const famId = Math.floor(i / 8);
+        if (state.familyFilter !== "all" && String(famId) !== state.familyFilter) continue;
+        const nameEn = GM_INSTRUMENTS[i][0];
+        const nameEs = GM_INSTRUMENTS[i][1];
+        const pc1 = i + 1;
+        if (
+          q &&
+          !nameEn.toLowerCase().includes(q) &&
+          !nameEs.toLowerCase().includes(q) &&
+          !String(pc1).includes(q) &&
+          !toHex(i).toLowerCase().includes(q)
+        ) continue;
+        filtered.push({ prog0: i, pc1, name: isEs ? nameEs : nameEn, fam: FAMILIES[famId] });
+      }
+
+      document.getElementById("inst-count").textContent = `${filtered.length} / 128`;
+      tbody.innerHTML = "";
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-row">${t.noResults}</td></tr>`;
+        return;
+      }
+
+      filtered.forEach((row) => {
+        const tr = document.createElement("tr");
+        tr.tabIndex = 0;
+        if (row.prog0 === state.selectedProg0) tr.classList.add("selected");
+
+        tr.innerHTML = `
+          <td class="num-cell">#${row.pc1} <span class="zero-sub">(${row.prog0})</span></td>
+          <td class="hex-cell">${toHex(row.prog0)}</td>
+          <td style="font-weight:600;">${row.name}</td>
+          <td><span class="fam-badge">${isEs ? row.fam.es : row.fam.en}</span></td>
+          <td style="text-align:right;">
+            <button type="button" class="preview-btn" aria-label="${t.previewAria} ${row.name}">▶</button>
+          </td>
+        `;
+
+        const trigger = () => {
+          state.selectedProg0 = row.prog0;
+          tbody.querySelectorAll("tr").forEach((el) => el.classList.remove("selected"));
+          tr.classList.add("selected");
+          updateInstrumentInspector(row.prog0);
+          playInstrumentPreview(row.prog0);
+          announce(`${t.srInstPrefix} #${row.pc1} ${row.name}, 0xC0 ${toHex(row.prog0)}`);
+        };
+
+        tr.addEventListener("click", trigger);
+        tr.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            trigger();
+          }
+        });
+        tr.querySelector(".preview-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          trigger();
+        });
+
+        tbody.appendChild(tr);
+      });
+
+      updateInstrumentInspector(state.selectedProg0);
+    }
+
+    function updateDrumInspector(item) {
+      const isEs = state.lang === "es";
+      const t = I18N[state.lang];
+      const name = isEs ? item.es : item.en;
+      const gLabel = GROUP_LABELS[item.group][state.lang];
+      const noteName = noteToName(item.note);
+
+      document.getElementById("insp-drum-name").textContent = `${t.noteLabel} ${item.note} · ${name}`;
+      document.getElementById("insp-drum-meta").textContent = `${gLabel} · ${noteName}`;
+      document.getElementById("insp-drum-note").textContent = `Note ${item.note} (${noteName})`;
+      document.getElementById("insp-drum-msg").textContent = `0x99 ${toHex(item.note)} 0x64`;
+    }
+
+    function renderDrums() {
+      const grid = document.getElementById("drum-grid");
+      const isEs = state.lang === "es";
+      const t = I18N[state.lang];
+
+      const list = state.drumGroup === "all"
+        ? DRUM_MAP
+        : DRUM_MAP.filter((d) => d.group === state.drumGroup);
+
+      document.getElementById("drum-count").textContent = `${list.length} / ${DRUM_MAP.length}`;
+      grid.innerHTML = "";
+
+      list.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "drum-pad";
+        const name = isEs ? item.es : item.en;
+        const gLabel = GROUP_LABELS[item.group][state.lang];
+        const noteName = noteToName(item.note);
+
+        btn.setAttribute("aria-label", `${t.noteLabel} ${item.note} (${noteName}), ${name}, 0x99 ${toHex(item.note)} 0x64`);
+        btn.innerHTML = `
+          <div class="pad-top">
+            <span class="pad-num">${item.note}</span>
+            <span class="pad-note">${toHex(item.note)}</span>
+          </div>
+          <div class="pad-name">${name}</div>
+          <div class="pad-cat">${noteName} · ${gLabel}</div>
+        `;
+
+        btn.addEventListener("click", () => {
+          state.selectedDrumNote = item.note;
+          btn.classList.add("active");
+          setTimeout(() => btn.classList.remove("active"), 130);
+          updateDrumInspector(item);
+          playDrumNote(item.note);
+          announce(`${t.srDrumPrefix} ${name}, ${t.noteLabel} ${item.note} (${noteName}), 0x99 ${toHex(item.note)} 0x64`);
+        });
+
+        grid.appendChild(btn);
+      });
+
+      const current = DRUM_MAP.find((d) => d.note === state.selectedDrumNote) || DRUM_MAP[1];
+      updateDrumInspector(current);
+    }
+
+    // =========================================================================
+    // 8. EVENTS, TABS, AUDIO & LIVE ES / EN TOGGLE
+    // =========================================================================
+    function switchTab(tabId, moveFocus = false) {
+      const isInst = tabId === "instruments";
+      document.getElementById("tab-instruments").setAttribute("aria-selected", String(isInst));
+      document.getElementById("tab-instruments").tabIndex = isInst ? 0 : -1;
+      document.getElementById("tab-drums").setAttribute("aria-selected", String(!isInst));
+      document.getElementById("tab-drums").tabIndex = !isInst ? 0 : -1;
+      document.getElementById("panel-instruments").classList.toggle("hidden", !isInst);
+      document.getElementById("panel-drums").classList.toggle("hidden", isInst);
+      if (moveFocus) {
+        document.getElementById(isInst ? "tab-instruments" : "tab-drums").focus();
+      }
+    }
+
+    document.getElementById("tab-instruments").addEventListener("click", () => switchTab("instruments", false));
+    document.getElementById("tab-drums").addEventListener("click", () => switchTab("drums", false));
+    ["tab-instruments", "tab-drums"].forEach((id, idx) => {
+      document.getElementById(id).addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          switchTab(idx === 0 ? "drums" : "instruments", true);
+        }
+      });
+    });
+
+    document.getElementById("btn-audio-toggle").addEventListener("click", () => {
+      state.audioOn = !state.audioOn;
+      const t = I18N[state.lang];
+      document.getElementById("btn-audio-toggle").setAttribute("aria-pressed", String(state.audioOn));
+      document.getElementById("audio-label").textContent = state.audioOn ? t.audioOn : t.audioOff;
+      announce(state.audioOn ? t.srAudioOn : t.srAudioOff);
+    });
+
+    document.getElementById("inst-search").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderInstrumentsTable();
+    });
+
+    document.getElementById("family-select").addEventListener("change", (e) => {
+      state.familyFilter = e.target.value;
+      renderInstrumentsTable();
+    });
+
+    document.querySelectorAll(".pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.drumGroup = btn.dataset.dgroup;
+        document.querySelectorAll(".pill-btn").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b === btn));
+        });
+        renderDrums();
+      });
+    });
+
+    function applyLanguage(lang) {
+      state.lang = lang;
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.title = t.pageTitle;
+      document.getElementById("lang-group").setAttribute("aria-label", t.langGroupLabel);
+      document.getElementById("main-tablist").setAttribute("aria-label", t.tablistLabel);
+      document.getElementById("inst-search").placeholder = t.searchPlaceholder;
+      document.getElementById("inst-search").setAttribute("aria-label", t.searchAria);
+      document.getElementById("family-select").setAttribute("aria-label", t.familyAria);
+      document.getElementById("drum-filter-group").setAttribute("aria-label", t.drumFilterAria);
+      document.getElementById("drum-grid").setAttribute("aria-label", t.drumGridAria);
+      document.getElementById("audio-label").textContent = state.audioOn ? t.audioOn : t.audioOff;
+
+      document.getElementById("btn-lang-es").setAttribute("aria-pressed", String(lang === "es"));
+      document.getElementById("btn-lang-en").setAttribute("aria-pressed", String(lang === "en"));
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (t[key]) el.textContent = t[key];
+      });
+
+      renderFamilySelect();
+      renderInstrumentsTable();
+      renderDrums();
+      announce(t.srLangChanged);
+    }
+
+    document.getElementById("btn-lang-es").addEventListener("click", () => applyLanguage("es"));
+    document.getElementById("btn-lang-en").addEventListener("click", () => applyLanguage("en"));
+
+    applyLanguage("es");
+  </script>
+</body>
+</html>
