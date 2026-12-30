@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>General MIDI: 128 Instrumentos y Canal 10</title>
+  <title>General MIDI: 128 Instruments & Channel 10</title>
   <style>
     :root {
       --blue: #0056D2;
@@ -203,6 +203,18 @@
       color: var(--blue);
     }
 
+    /* Subtle Synth Disclaimer Banner */
+    .synth-note {
+      font-size: 10px;
+      color: var(--text-muted);
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 3px 8px;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+
     /* Tab Panels */
     .panel {
       flex: 1;
@@ -210,7 +222,7 @@
       display: flex;
       flex-direction: column;
       padding: 8px 12px 9px;
-      gap: 7px;
+      gap: 6px;
       overflow: hidden;
     }
 
@@ -616,7 +628,7 @@
     <!-- Clean Header: Title + Audio ON/OFF + ES / EN Toggle -->
     <header class="header">
       <h1 id="widget-title" class="header-title" data-i18n="widgetTitle">
-        General MIDI: 128 Instrumentos y Canal 10
+        General MIDI: 128 Instruments &amp; Channel 10
       </h1>
 
       <div class="header-actions">
@@ -625,20 +637,20 @@
           <span id="audio-label" data-i18n="audioOn">Audio: ON</span>
         </button>
 
-        <div class="lang-toggle" role="group" id="lang-group" aria-label="Selector de idioma">
-          <button type="button" id="btn-lang-es" class="lang-btn" aria-pressed="true">ES</button>
-          <button type="button" id="btn-lang-en" class="lang-btn" aria-pressed="false">EN</button>
+        <div class="lang-toggle" role="group" id="lang-group" aria-label="Language selector">
+          <button type="button" id="btn-lang-es" class="lang-btn" aria-pressed="false">ES</button>
+          <button type="button" id="btn-lang-en" class="lang-btn" aria-pressed="true">EN</button>
         </div>
       </div>
     </header>
 
     <!-- Two Clean Tabs -->
-    <nav class="tabs-bar" role="tablist" id="main-tablist" aria-label="Secciones de General MIDI">
+    <nav class="tabs-bar" role="tablist" id="main-tablist" aria-label="General MIDI sections">
       <button type="button" role="tab" id="tab-instruments" class="tab-btn" aria-selected="true" aria-controls="panel-instruments" tabindex="0" data-i18n="tabInstruments">
-        128 Instrumentos (GM1)
+        128 Instruments (GM1)
       </button>
       <button type="button" role="tab" id="tab-drums" class="tab-btn" aria-selected="false" aria-controls="panel-drums" tabindex="-1" data-i18n="tabDrums">
-        Percusión (Canal 10)
+        Percussion (Channel 10)
       </button>
     </nav>
 
@@ -652,25 +664,29 @@
           type="search"
           id="inst-search"
           class="input-text"
-          placeholder="Buscar por nombre o número (1–128)..."
-          aria-label="Buscar instrumento por nombre o número"
+          placeholder="Search by name or number (1–128)..."
+          aria-label="Search instrument by name or number"
         />
-        <select id="family-select" class="select-input" aria-label="Filtrar por familia de instrumentos">
+        <select id="family-select" class="select-input" aria-label="Filter by instrument family">
           <!-- Populated dynamically with all 16 GM1 families -->
         </select>
         <span id="inst-count" class="count-pill">128 / 128</span>
       </div>
 
+      <p class="synth-note" data-i18n="synthNote">
+        Note: Audio previews use lightweight browser-synthesized tones to illustrate GM instrument categories rather than sampled recordings.
+      </p>
+
       <div class="table-card">
         <div class="table-scroll" id="table-scroll">
-          <table aria-label="Lista de 128 instrumentos General MIDI Nivel 1">
+          <table aria-label="General MIDI Level 1 128 Instruments List">
             <thead>
               <tr>
                 <th scope="col" data-i18n="colNum">PC (1–128)</th>
                 <th scope="col" data-i18n="colHex">Hex</th>
-                <th scope="col" data-i18n="colName">Instrumento</th>
-                <th scope="col" data-i18n="colFamily">Familia</th>
-                <th scope="col" style="text-align:right;" data-i18n="colPreview">Escuchar</th>
+                <th scope="col" data-i18n="colName">Instrument</th>
+                <th scope="col" data-i18n="colFamily">Family</th>
+                <th scope="col" style="text-align:right;" data-i18n="colPreview">Play</th>
               </tr>
             </thead>
             <tbody id="inst-tbody"></tbody>
@@ -681,7 +697,7 @@
       <!-- Compact Bottom Inspector -->
       <div class="mini-inspector">
         <div class="insp-left">
-          <div id="insp-inst-name" class="insp-name">#1 · Piano de Cola Acústico</div>
+          <div id="insp-inst-name" class="insp-name">#1 · Acoustic Grand Piano</div>
           <div id="insp-inst-family" class="insp-sub">Piano (1–8)</div>
         </div>
         <div class="insp-badges">
@@ -694,31 +710,35 @@
     <!-- TAB 2: PERCUSSION (CHANNEL 10) -->
     <section id="panel-drums" class="panel hidden" role="tabpanel" aria-labelledby="tab-drums">
       <div class="drum-filter-row">
-        <div class="pill-group" role="group" id="drum-filter-group" aria-label="Filtrar por grupo de percusión">
-          <button type="button" class="pill-btn" data-dgroup="all" aria-pressed="true" data-i18n="dFilterAll">Todos</button>
-          <button type="button" class="pill-btn" data-dgroup="kick-snare" aria-pressed="false" data-i18n="dFilterKS">Bombo y Tarola</button>
-          <button type="button" class="pill-btn" data-dgroup="cymbals" aria-pressed="false" data-i18n="dFilterCym">Platillos</button>
+        <div class="pill-group" role="group" id="drum-filter-group" aria-label="Filter by percussion group">
+          <button type="button" class="pill-btn" data-dgroup="all" aria-pressed="true" data-i18n="dFilterAll">All</button>
+          <button type="button" class="pill-btn" data-dgroup="kick-snare" aria-pressed="false" data-i18n="dFilterKS">Kick &amp; Snare</button>
+          <button type="button" class="pill-btn" data-dgroup="cymbals" aria-pressed="false" data-i18n="dFilterCym">Cymbals</button>
           <button type="button" class="pill-btn" data-dgroup="toms" aria-pressed="false" data-i18n="dFilterToms">Toms</button>
-          <button type="button" class="pill-btn" data-dgroup="latin" aria-pressed="false" data-i18n="dFilterLatin">Latina / Otros</button>
+          <button type="button" class="pill-btn" data-dgroup="latin" aria-pressed="false" data-i18n="dFilterLatin">Latin / Other</button>
         </div>
         <span id="drum-count" class="count-pill">47 / 47</span>
       </div>
 
+      <p class="synth-note" data-i18n="synthNote">
+        Note: Audio previews use lightweight browser-synthesized tones to illustrate GM instrument categories rather than sampled recordings.
+      </p>
+
       <div class="drum-stage-card">
-        <div id="drum-grid" class="drum-grid-scroll" role="group" aria-label="Pads de percusión del Canal 10">
+        <div id="drum-grid" class="drum-grid-scroll" role="group" aria-label="Channel 10 percussion pads">
           <!-- Populated dynamically with MIDI Notes 35–81 -->
         </div>
         <div class="drum-hint-bar">
-          <span data-i18n="drumHint">Haz clic o presiona Enter / Espacio en un pad para reproducir.</span>
-          <span class="mono" data-i18n="drumRange">Notas 35–81 (Ch 10)</span>
+          <span data-i18n="drumHint">Click or press Enter / Space on a pad to play.</span>
+          <span class="mono" data-i18n="drumRange">Notes 35–81 (Ch 10)</span>
         </div>
       </div>
 
       <!-- Compact Drum Inspector -->
       <div class="mini-inspector">
         <div class="insp-left">
-          <div id="insp-drum-name" class="insp-name">Nota 36 · Bombo 1 (Kick)</div>
-          <div id="insp-drum-meta" class="insp-sub">Bombo y Tarola · C2</div>
+          <div id="insp-drum-name" class="insp-name">Note 36 · Bass Drum 1</div>
+          <div id="insp-drum-meta" class="insp-sub">Kick &amp; Snare · C2</div>
         </div>
         <div class="insp-badges">
           <span id="insp-drum-note" class="code-chip">Note 36 (C2)</span>
@@ -743,6 +763,7 @@
         tablistLabel: "Secciones de General MIDI",
         tabInstruments: "128 Instrumentos (GM1)",
         tabDrums: "Percusión (Canal 10)",
+        synthNote: "Nota: Las vistas previas usan tonos sintetizados ligeros en navegador para ilustrar las categorías GM, no grabaciones muestreadas.",
         searchPlaceholder: "Buscar por nombre o número (1–128)...",
         searchAria: "Buscar instrumento por nombre o número",
         familyAria: "Filtrar por familia de instrumentos",
@@ -779,6 +800,7 @@
         tablistLabel: "General MIDI sections",
         tabInstruments: "128 Instruments (GM1)",
         tabDrums: "Percussion (Channel 10)",
+        synthNote: "Note: Audio previews use lightweight browser-synthesized tones to illustrate GM instrument categories rather than sampled recordings.",
         searchPlaceholder: "Search by name or number (1–128)...",
         searchAria: "Search instrument by name or number",
         familyAria: "Filter by instrument family",
@@ -834,7 +856,6 @@
     // 3. OFFICIAL GM1 128 MELODIC INSTRUMENTS [EN, ES] (PC 1–128 / 0x00–0x7F)
     // =========================================================================
     const GM_INSTRUMENTS = [
-      // 1–8 Piano
       ["Acoustic Grand Piano", "Piano de Cola Acústico"],
       ["Bright Acoustic Piano", "Piano Acústico Brillante"],
       ["Electric Grand Piano", "Piano de Cola Eléctrico"],
@@ -843,7 +864,6 @@
       ["Electric Piano 2 (DX7)", "Piano Eléctrico 2 (DX7)"],
       ["Harpsichord", "Clavecín"],
       ["Clavi", "Clavinet"],
-      // 9–16 Chromatic Percussion
       ["Celesta", "Celesta"],
       ["Glockenspiel", "Glockenspiel"],
       ["Music Box", "Caja de Música"],
@@ -852,7 +872,6 @@
       ["Xylophone", "Xilófono"],
       ["Tubular Bells", "Campanas Tubulares"],
       ["Dulcimer", "Dulcémele"],
-      // 17–24 Organ
       ["Drawbar Organ", "Órgano de Barras"],
       ["Percussive Organ", "Órgano Percusivo"],
       ["Rock Organ", "Órgano Rock"],
@@ -861,7 +880,6 @@
       ["Accordion", "Acordeón"],
       ["Harmonica", "Armónica"],
       ["Tango Accordion", "Bandoneón / Tango"],
-      // 25–32 Guitar
       ["Acoustic Guitar (nylon)", "Guitarra Acústica (nylon)"],
       ["Acoustic Guitar (steel)", "Guitarra Acústica (acero)"],
       ["Electric Guitar (jazz)", "Guitarra Eléctrica (jazz)"],
@@ -870,7 +888,6 @@
       ["Overdriven Guitar", "Guitarra Overdrive"],
       ["Distortion Guitar", "Guitarra Distorsionada"],
       ["Guitar Harmonics", "Armónicos de Guitarra"],
-      // 33–40 Bass
       ["Acoustic Bass", "Bajo Acústico"],
       ["Electric Bass (finger)", "Bajo Eléctrico (dedos)"],
       ["Electric Bass (pick)", "Bajo Eléctrico (púa)"],
@@ -879,7 +896,6 @@
       ["Slap Bass 2", "Bajo Slap 2"],
       ["Synth Bass 1", "Bajo Synth 1"],
       ["Synth Bass 2", "Bajo Synth 2"],
-      // 41–48 Strings
       ["Violin", "Violín"],
       ["Viola", "Viola"],
       ["Cello", "Violonchelo"],
@@ -888,7 +904,6 @@
       ["Pizzicato Strings", "Cuerdas Pizzicato"],
       ["Orchestral Harp", "Arpa Orquestal"],
       ["Timpani", "Timbales Sinfónicos"],
-      // 49–56 Ensemble
       ["String Ensemble 1", "Ensamble de Cuerdas 1"],
       ["String Ensemble 2", "Ensamble de Cuerdas 2"],
       ["Synth Strings 1", "Cuerdas Synth 1"],
@@ -897,7 +912,6 @@
       ["Voice Oohs", "Voz Oohs"],
       ["Synth Voice", "Voz Synth"],
       ["Orchestra Hit", "Golpe Orquestal"],
-      // 57–64 Brass
       ["Trumpet", "Trompeta"],
       ["Trombone", "Trombón"],
       ["Tuba", "Tuba"],
@@ -906,7 +920,6 @@
       ["Brass Section", "Sección de Metales"],
       ["Synth Brass 1", "Metales Synth 1"],
       ["Synth Brass 2", "Metales Synth 2"],
-      // 65–72 Reed
       ["Soprano Sax", "Saxofón Soprano"],
       ["Alto Sax", "Saxofón Alto"],
       ["Tenor Sax", "Saxofón Tenor"],
@@ -915,7 +928,6 @@
       ["English Horn", "Corno Inglés"],
       ["Bassoon", "Fagot"],
       ["Clarinet", "Clarinete"],
-      // 73–80 Pipe
       ["Piccolo", "Flautín"],
       ["Flute", "Flauta"],
       ["Recorder", "Flauta Dulce"],
@@ -924,7 +936,6 @@
       ["Shakuhachi", "Shakuhachi"],
       ["Whistle", "Silbato"],
       ["Ocarina", "Ocarina"],
-      // 81–88 Synth Lead
       ["Lead 1 (square)", "Lead 1 (cuadrada)"],
       ["Lead 2 (sawtooth)", "Lead 2 (diente sierra)"],
       ["Lead 3 (calliope)", "Lead 3 (calíope)"],
@@ -933,7 +944,6 @@
       ["Lead 6 (voice)", "Lead 6 (voz)"],
       ["Lead 7 (fifths)", "Lead 7 (quintas)"],
       ["Lead 8 (bass + lead)", "Lead 8 (bajo + lead)"],
-      // 89–96 Synth Pad
       ["Pad 1 (new age)", "Pad 1 (new age)"],
       ["Pad 2 (warm)", "Pad 2 (cálido)"],
       ["Pad 3 (polysynth)", "Pad 3 (polysynth)"],
@@ -942,7 +952,6 @@
       ["Pad 6 (metallic)", "Pad 6 (metálico)"],
       ["Pad 7 (halo)", "Pad 7 (halo)"],
       ["Pad 8 (sweep)", "Pad 8 (barrido)"],
-      // 97–104 Synth Effects
       ["FX 1 (rain)", "FX 1 (lluvia)"],
       ["FX 2 (soundtrack)", "FX 2 (banda sonora)"],
       ["FX 3 (crystal)", "FX 3 (cristal)"],
@@ -951,7 +960,6 @@
       ["FX 6 (goblins)", "FX 6 (duendes)"],
       ["FX 7 (echoes)", "FX 7 (ecos)"],
       ["FX 8 (sci-fi)", "FX 8 (ciencia ficción)"],
-      // 105–112 Ethnic
       ["Sitar", "Sitar"],
       ["Banjo", "Banjo"],
       ["Shamisen", "Shamisen"],
@@ -960,7 +968,6 @@
       ["Bag pipe", "Gaita"],
       ["Fiddle", "Violín Folk"],
       ["Shanai", "Shanai"],
-      // 113–120 Percussive
       ["Tinkle Bell", "Campanilla"],
       ["Agogo", "Agogó"],
       ["Steel Drums", "Tambores Metálicos"],
@@ -969,7 +976,6 @@
       ["Melodic Tom", "Tom Melódico"],
       ["Synth Drum", "Batería Synth"],
       ["Reverse Cymbal", "Platillo Invertido"],
-      // 121–128 Sound Effects
       ["Guitar Fret Noise", "Ruido de Traste"],
       ["Breath Noise", "Ruido de Respiración"],
       ["Seashore", "Orilla del Mar"],
@@ -1059,19 +1065,15 @@
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AC();
-
-        // Master limiter/gain set strictly to 0.35 to prevent clipping
         masterGain = audioCtx.createGain();
         masterGain.gain.value = 0.35;
         masterGain.connect(audioCtx.destination);
 
-        // White noise buffer (1.8s)
         const len = Math.floor(audioCtx.sampleRate * 1.8);
         noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
         const wData = noiseBuffer.getChannelData(0);
         for (let i = 0; i < len; i++) wData[i] = Math.random() * 2 - 1;
 
-        // Soft pink-ish noise buffer for Seashore & Breath
         pinkBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
         const pData = pinkBuffer.getChannelData(0);
         let b0 = 0, b1 = 0, b2 = 0;
@@ -1083,7 +1085,6 @@
           pData[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + white * 0.18) * 1.5));
         }
 
-        // Gentle soft-clip waveshaper curve
         softClipCurve = new Float32Array(256);
         for (let i = 0; i < 256; i++) {
           const x = (i * 2) / 256 - 1;
@@ -1204,9 +1205,6 @@
       }
     }
 
-    // -------------------------------------------------------------------------
-    // A. STRICT GM1 MELODIC SYNTHESIS (PC 1–128, prog0 = 0..127)
-    // -------------------------------------------------------------------------
     function playInstrumentPreview(prog0) {
       const ctx = getAudioCtx();
       if (!ctx) return;
@@ -1214,234 +1212,135 @@
       const pc = prog0 + 1;
       const c4 = 261.63;
 
-      // PC 1–8: PIANOS (Distinct, non-overlapping recipes)
       if (pc === 1) {
-        // Acoustic Grand: warm sine + triangle + 2nd harmonic, LPF 2200 -> 500Hz
         playOsc(ctx, t, c4, "sine", 0.95, 0.006, 0.48, 0, 2200, 500);
         playOsc(ctx, t, c4, "triangle", 0.85, 0.006, 0.34, 1.5, 2200, 500);
         playOsc(ctx, t, c4 * 2, "sine", 0.48, 0.005, 0.16, 0, 2200, 500);
       } else if (pc === 2) {
-        // Bright Acoustic: saw + triangle, LPF 4000 -> 1000Hz
         playOsc(ctx, t, c4, "sawtooth", 0.85, 0.005, 0.28, 0, 4000, 1000);
         playOsc(ctx, t, c4, "triangle", 0.85, 0.005, 0.36, 2, 4000, 1000);
       } else if (pc === 3) {
-        // Electric Grand: warm body + short metallic FM ping
         playOsc(ctx, t, c4, "triangle", 0.85, 0.006, 0.40, 0, 2600, 700);
         playFM(ctx, t, c4, 3.0, 1.6, 0.16, 0.45, 0.003, 0.28);
       } else if (pc === 4) {
-        // Honky-Tonk: two detuned triangles (-12 and +12 cents)
         playOsc(ctx, t, c4, "triangle", 0.88, 0.006, 0.36, -12, 3200, 900);
         playOsc(ctx, t, c4, "triangle", 0.88, 0.006, 0.36, +12, 3200, 900);
       } else if (pc === 5) {
-        // Electric Piano 1 (Rhodes): pure sine body + gentle FM tine bell (ratio 14)
         playOsc(ctx, t, c4, "sine", 0.95, 0.008, 0.48, 0, 1800, 800);
         playFM(ctx, t, c4, 14, 0.8, 0.22, 0.52, 0.004, 0.20);
       } else if (pc === 6) {
-        // Electric Piano 2 (DX7): crisp FM bell-epiano (ratio 1, bright decay)
         playFM(ctx, t, c4, 1, 2.8, 0.42, 0.95, 0.003, 0.48);
         playFM(ctx, t, c4 * 2, 1, 1.2, 0.20, 0.40, 0.003, 0.16);
       } else if (pc === 7) {
-        // Harpsichord: plucked sawtooth, bright static filter, short release
         playOsc(ctx, t, c4, "sawtooth", 0.45, 0.003, 0.32, 0, 4800, 4800);
         playOsc(ctx, t, c4 * 2, "sawtooth", 0.38, 0.003, 0.14, 2, 5200, 5200);
       } else if (pc === 8) {
-        // Clavi: narrow funky twang via resonant bandpass on saw/square
-        const o = ctx.createOscillator();
-        const bp = ctx.createBiquadFilter();
-        const g = ctx.createGain();
-        o.type = "sawtooth";
-        o.frequency.setValueAtTime(c4, t);
-        bp.type = "bandpass";
-        bp.frequency.setValueAtTime(1400, t);
-        bp.frequency.exponentialRampToValueAtTime(620, t + 0.28);
-        bp.Q.value = 3.2;
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.linearRampToValueAtTime(0.65, t + 0.003);
+        const o = ctx.createOscillator(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+        o.type = "sawtooth"; o.frequency.setValueAtTime(c4, t);
+        bp.type = "bandpass"; bp.frequency.setValueAtTime(1400, t);
+        bp.frequency.exponentialRampToValueAtTime(620, t + 0.28); bp.Q.value = 3.2;
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.65, t + 0.003);
         g.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
-        o.connect(bp); bp.connect(g); g.connect(masterGain);
-        o.start(t); o.stop(t + 0.39);
-      }
-
-      // PC 9–16: CHROMATIC PERCUSSION
-      else if (pc <= 16) {
-        if (pc === 9)  playFM(ctx, t, 523.25, 4.0, 0.6, 0.4, 0.85, 0.003, 0.42); // Celesta
-        if (pc === 10) playFM(ctx, t, 1046.5, 3.0, 0.9, 0.35, 0.75, 0.002, 0.36); // Glockenspiel
-        if (pc === 11) playFM(ctx, t, 783.99, 2.756, 0.7, 0.45, 0.9, 0.002, 0.36); // Music Box
-        if (pc === 12) { // Vibraphone with gentle tremolo
-          const o = ctx.createOscillator();
-          const g = ctx.createGain();
-          const lfo = ctx.createOscillator();
-          const lg = ctx.createGain();
-          o.type = "sine"; o.frequency.value = 392.0;
-          lfo.frequency.value = 5.5; lg.gain.value = 0.14;
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.linearRampToValueAtTime(0.45, t + 0.005);
+        o.connect(bp); bp.connect(g); g.connect(masterGain); o.start(t); o.stop(t + 0.39);
+      } else if (pc <= 16) {
+        if (pc === 9)  playFM(ctx, t, 523.25, 4.0, 0.6, 0.4, 0.85, 0.003, 0.42);
+        if (pc === 10) playFM(ctx, t, 1046.5, 3.0, 0.9, 0.35, 0.75, 0.002, 0.36);
+        if (pc === 11) playFM(ctx, t, 783.99, 2.756, 0.7, 0.45, 0.9, 0.002, 0.36);
+        if (pc === 12) {
+          const o = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+          o.type = "sine"; o.frequency.value = 392.0; lfo.frequency.value = 5.5; lg.gain.value = 0.14;
+          g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.45, t + 0.005);
           g.gain.exponentialRampToValueAtTime(0.0001, t + 1.05);
-          lfo.connect(lg); lg.connect(g.gain);
-          o.connect(g); g.connect(masterGain);
+          lfo.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(masterGain);
           o.start(t); lfo.start(t); o.stop(t + 1.08); lfo.stop(t + 1.08);
         }
-        if (pc === 13) { // Marimba (warm woody sine + 4th harmonic)
+        if (pc === 13) {
           playOsc(ctx, t, 261.63, "sine", 0.34, 0.004, 0.55, 0, 1200, 600);
           playOsc(ctx, t, 261.63 * 4, "sine", 0.08, 0.003, 0.18, 0, 2800, 1400);
         }
-        if (pc === 14) { // Xylophone (bright short high click)
+        if (pc === 14) {
           playOsc(ctx, t, 523.25, "triangle", 0.22, 0.002, 0.48, 0, 4200, 1800);
           playOsc(ctx, t, 523.25 * 3, "sine", 0.07, 0.002, 0.22, 0, 5000, 2500);
         }
-        if (pc === 15) { // Tubular Bells
-          playFM(ctx, t, 196.0, 2.756, 1.8, 0.65, 1.2, 0.004, 0.42);
-        }
-        if (pc === 16) { // Dulcimer
+        if (pc === 15) playFM(ctx, t, 196.0, 2.756, 1.8, 0.65, 1.2, 0.004, 0.42);
+        if (pc === 16) {
           playOsc(ctx, t, 329.63, "triangle", 0.62, 0.004, 0.38, -4, 3400, 1100);
           playOsc(ctx, t, 329.63, "sawtooth", 0.52, 0.004, 0.16, +4, 3400, 1100);
         }
-      }
-
-      // PC 17–24: ORGAN (Additive drawbar sine harmonics)
-      else if (pc <= 24) {
+      } else if (pc <= 24) {
         const sub = pc - 17;
         const baseF = pc === 20 ? 130.81 : c4;
-        const harmonics = pc >= 22
-          ? [1, 2, 3]
-          : [0.5, 1, 1.5, 2, 3, 4];
+        const harmonics = pc >= 22 ? [1, 2, 3] : [0.5, 1, 1.5, 2, 3, 4];
         harmonics.forEach((h, i) => {
-          const w = pc >= 22 ? "sawtooth" : "sine";
-          playOsc(ctx, t, baseF * h, w, 0.72, 0.015, 0.20 / (i * 0.45 + 1), sub * 0.6, 2800 + sub * 180, 2800 + sub * 180);
+          playOsc(ctx, t, baseF * h, pc >= 22 ? "sawtooth" : "sine", 0.72, 0.015, 0.20 / (i * 0.45 + 1), sub * 0.6, 2800 + sub * 180, 2800 + sub * 180);
         });
-      }
-
-      // PC 25–32: GUITAR (Plucked envelopes; gentle soft-clip for Overdrive/Distortion)
-      else if (pc <= 32) {
+      } else if (pc <= 32) {
         const g3 = 196.0;
-        const isSoftClip = pc === 30 || pc === 31;
-        if (isSoftClip) {
-          const o = ctx.createOscillator();
-          const ws = ctx.createWaveShaper();
-          const flt = ctx.createBiquadFilter();
-          const g = ctx.createGain();
-          o.type = "sawtooth";
-          o.frequency.setValueAtTime(g3, t);
-          ws.curve = softClipCurve;
-          flt.type = "lowpass";
-          flt.frequency.setValueAtTime(pc === 30 ? 2200 : 2800, t);
+        if (pc === 30 || pc === 31) {
+          const o = ctx.createOscillator(), ws = ctx.createWaveShaper(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
+          o.type = "sawtooth"; o.frequency.setValueAtTime(g3, t); ws.curve = softClipCurve;
+          flt.type = "lowpass"; flt.frequency.setValueAtTime(pc === 30 ? 2200 : 2800, t);
           flt.frequency.exponentialRampToValueAtTime(800, t + 0.65);
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.linearRampToValueAtTime(0.42, t + 0.006);
+          g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.42, t + 0.006);
           g.gain.exponentialRampToValueAtTime(0.0001, t + 0.75);
-          o.connect(ws); ws.connect(flt); flt.connect(g); g.connect(masterGain);
-          o.start(t); o.stop(t + 0.78);
+          o.connect(ws); ws.connect(flt); flt.connect(g); g.connect(masterGain); o.start(t); o.stop(t + 0.78);
         } else {
           const cut = pc === 25 ? 1600 : pc === 26 ? 2600 : pc === 27 ? 1200 : pc === 28 ? 3000 : pc === 29 ? 1400 : 4200;
-          const dur = pc === 29 ? 0.20 : 0.72;
-          playOsc(ctx, t, pc === 32 ? 392.0 : g3, pc === 25 || pc === 27 ? "triangle" : "sawtooth", dur, 0.004, 0.42, 0, cut, 360);
+          playOsc(ctx, t, pc === 32 ? 392.0 : g3, pc === 25 || pc === 27 ? "triangle" : "sawtooth", pc === 29 ? 0.20 : 0.72, 0.004, 0.42, 0, cut, 360);
         }
-      }
-
-      // PC 33–40: BASS (Low C2/E2 register)
-      else if (pc <= 40) {
-        const c2 = 65.41;
-        const e2 = 82.41;
-        const f = pc % 2 === 1 ? c2 : e2;
-        if (pc <= 36) {
-          playOsc(ctx, t, f, "triangle", 0.58, 0.006, 0.65, 0, pc === 35 ? 1400 : 850, 220);
-        } else if (pc === 37 || pc === 38) {
-          playOsc(ctx, t, f, "sawtooth", 0.45, 0.004, 0.52, 0, 2200, 320);
-        } else {
-          // Synth Bass filter sweep
-          playOsc(ctx, t, f, "sawtooth", 0.55, 0.005, 0.52, 0, 2600, 240, 4.0);
-        }
-      }
-
-      // PC 41–48: STRINGS (Slow bowed attack 0.12s–0.25s + smooth LPF)
-      else if (pc <= 48) {
-        if (pc === 46) {
-          playOsc(ctx, t, 329.63, "triangle", 0.20, 0.004, 0.52, 0, 1800, 450); // Pizzicato
-        } else if (pc === 47) { // Orchestral Harp arpeggio
-          [261.63, 329.63, 392.0, 523.25].forEach((n, i) => {
-            playOsc(ctx, t + i * 0.06, n, "triangle", 0.65, 0.006, 0.30, 0, 2400, 700);
-          });
-        } else if (pc === 48) { // Timpani
-          playPitchDrop(ctx, t, 118, 92, 0.72, 0.68, 400);
-        } else {
+      } else if (pc <= 40) {
+        const f = pc % 2 === 1 ? 65.41 : 82.41;
+        if (pc <= 36) playOsc(ctx, t, f, "triangle", 0.58, 0.006, 0.65, 0, pc === 35 ? 1400 : 850, 220);
+        else if (pc <= 38) playOsc(ctx, t, f, "sawtooth", 0.45, 0.004, 0.52, 0, 2200, 320);
+        else playOsc(ctx, t, f, "sawtooth", 0.55, 0.005, 0.52, 0, 2600, 240, 4.0);
+      } else if (pc <= 48) {
+        if (pc === 46) playOsc(ctx, t, 329.63, "triangle", 0.20, 0.004, 0.52, 0, 1800, 450);
+        else if (pc === 47) [261.63, 329.63, 392.0, 523.25].forEach((n, i) => playOsc(ctx, t + i * 0.06, n, "triangle", 0.65, 0.006, 0.30, 0, 2400, 700));
+        else if (pc === 48) playPitchDrop(ctx, t, 118, 92, 0.72, 0.68, 400);
+        else {
           const f = pc === 43 ? 130.81 : pc === 44 ? 65.41 : pc === 42 ? 220.0 : 329.63;
           playOsc(ctx, t, f, "sawtooth", 0.95, 0.16, 0.28, -4, 1800, 1400);
           playOsc(ctx, t, f, "triangle", 0.95, 0.18, 0.28, +4, 1800, 1400);
         }
-      }
-
-      // PC 49–56: ENSEMBLE (Slow pad attack / formant choir)
-      else if (pc <= 56) {
+      } else if (pc <= 56) {
         if (pc >= 53 && pc <= 55) {
-          // Choir / Voice gentle formant bandpass
-          const o = ctx.createOscillator();
-          const bp = ctx.createBiquadFilter();
-          const g = ctx.createGain();
+          const o = ctx.createOscillator(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
           o.type = "sawtooth"; o.frequency.value = c4;
           bp.type = "bandpass"; bp.frequency.value = pc === 54 ? 520 : 880; bp.Q.value = 2.8;
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.linearRampToValueAtTime(0.42, t + 0.18);
+          g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.42, t + 0.18);
           g.gain.exponentialRampToValueAtTime(0.0001, t + 0.95);
-          o.connect(bp); bp.connect(g); g.connect(masterGain);
-          o.start(t); o.stop(t + 1.0);
+          o.connect(bp); bp.connect(g); g.connect(masterGain); o.start(t); o.stop(t + 1.0);
         } else if (pc === 56) {
-          // Orchestra Hit
-          [130.81, 196.0, 261.63, 329.63].forEach((n) => {
-            playOsc(ctx, t, n, "sawtooth", 0.32, 0.008, 0.20, 0, 3200, 900);
-          });
+          [130.81, 196.0, 261.63, 329.63].forEach((n) => playOsc(ctx, t, n, "sawtooth", 0.32, 0.008, 0.20, 0, 3200, 900));
         } else {
           playOsc(ctx, t, c4, "sawtooth", 1.05, 0.22, 0.22, -7, 1700, 1400);
           playOsc(ctx, t, c4, "sawtooth", 1.05, 0.24, 0.22, +7, 1700, 1400);
         }
-      }
-
-      // PC 57–64: BRASS (Quick brassy LPF envelope sweep)
-      else if (pc <= 64) {
+      } else if (pc <= 64) {
         const f = pc === 59 ? 110.0 : pc === 58 ? 164.81 : 220.0;
-        const o = ctx.createOscillator();
-        const flt = ctx.createBiquadFilter();
-        const g = ctx.createGain();
+        const o = ctx.createOscillator(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
         o.type = "sawtooth"; o.frequency.setValueAtTime(f, t);
-        flt.type = "lowpass";
-        flt.frequency.setValueAtTime(380, t);
+        flt.type = "lowpass"; flt.frequency.setValueAtTime(380, t);
         flt.frequency.exponentialRampToValueAtTime(pc === 60 ? 1800 : 3200, t + 0.09);
         flt.frequency.exponentialRampToValueAtTime(1100, t + 0.65);
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.linearRampToValueAtTime(0.38, t + 0.06);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.38, t + 0.06);
         g.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
-        o.connect(flt); flt.connect(g); g.connect(masterGain);
-        o.start(t); o.stop(t + 0.75);
-      }
-
-      // PC 65–72: REED (Triangle/square + gentle LPF + light vibrato)
-      else if (pc <= 72) {
+        o.connect(flt); flt.connect(g); g.connect(masterGain); o.start(t); o.stop(t + 0.75);
+      } else if (pc <= 72) {
         const f = pc === 68 || pc === 71 ? 146.83 : 293.66;
-        const o = ctx.createOscillator();
-        const lfo = ctx.createOscillator();
-        const lg = ctx.createGain();
-        const flt = ctx.createBiquadFilter();
-        const g = ctx.createGain();
-        o.type = pc === 72 ? "square" : "triangle";
-        o.frequency.value = f;
+        const o = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
+        o.type = pc === 72 ? "square" : "triangle"; o.frequency.value = f;
         lfo.frequency.value = 5.2; lg.gain.value = 2.8;
-        lfo.connect(lg); lg.connect(o.frequency);
-        flt.type = "lowpass"; flt.frequency.value = 1800;
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.linearRampToValueAtTime(0.42, t + 0.06);
+        lfo.connect(lg); lg.connect(o.frequency); flt.type = "lowpass"; flt.frequency.value = 1800;
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.42, t + 0.06);
         g.gain.exponentialRampToValueAtTime(0.0001, t + 0.68);
         o.connect(flt); flt.connect(g); g.connect(masterGain);
         o.start(t); lfo.start(t); o.stop(t + 0.72); lfo.stop(t + 0.72);
-      }
-
-      // PC 73–80: PIPE (Pure sine/triangle + soft breath puff)
-      else if (pc <= 80) {
+      } else if (pc <= 80) {
         const f = pc === 73 ? 880.0 : pc === 74 ? 523.25 : pc === 79 ? 1046.5 : 392.0;
         playOsc(ctx, t, f, pc === 75 ? "triangle" : "sine", 0.68, 0.05, 0.42, 0, 3200, 3200);
         playNoise(ctx, t, 0.09, "bandpass", f * 2, 2.5, 0.08, true);
-      }
-
-      // PC 81–88: SYNTH LEAD
-      else if (pc <= 88) {
+      } else if (pc <= 88) {
         const f = 329.63;
         if (pc === 81) playOsc(ctx, t, f, "square", 0.62, 0.008, 0.30, 0, 3400, 1400);
         else if (pc === 82) playOsc(ctx, t, f, "sawtooth", 0.62, 0.008, 0.34, 0, 3800, 1200);
@@ -1455,255 +1354,185 @@
           playOsc(ctx, t, f, "sawtooth", 0.62, 0.01, 0.26, -5, 3200, 1400);
           playOsc(ctx, t, f, "triangle", 0.62, 0.01, 0.26, +5, 3200, 1400);
         }
-      }
-
-      // PC 89–96: SYNTH PAD (Soft slow-attack detuned triangle/sine)
-      else if (pc <= 96) {
-        const chord = [261.63, 329.63, 392.0];
-        chord.forEach((n, i) => {
-          playOsc(ctx, t, n, i === 0 ? "triangle" : "sine", 1.15, 0.28, 0.22, (i - 1) * 6, 1600, 900);
-        });
-      }
-
-      // PC 97–104: SYNTH EFFECTS (Musical gentle sweeps)
-      else if (pc <= 104) {
+      } else if (pc <= 96) {
+        [261.63, 329.63, 392.0].forEach((n, i) => playOsc(ctx, t, n, i === 0 ? "triangle" : "sine", 1.15, 0.28, 0.22, (i - 1) * 6, 1600, 900));
+      } else if (pc <= 104) {
         const f = 220 + (pc - 97) * 35;
-        const o = ctx.createOscillator();
-        const flt = ctx.createBiquadFilter();
-        const g = ctx.createGain();
+        const o = ctx.createOscillator(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
         o.type = pc % 2 === 0 ? "triangle" : "sine";
-        o.frequency.setValueAtTime(f, t);
-        o.frequency.exponentialRampToValueAtTime(f * (pc < 101 ? 1.8 : 0.65), t + 0.72);
+        o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * (pc < 101 ? 1.8 : 0.65), t + 0.72);
         flt.type = "lowpass"; flt.frequency.value = 1800;
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.linearRampToValueAtTime(0.32, t + 0.08);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.32, t + 0.08);
         g.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
-        o.connect(flt); flt.connect(g); g.connect(masterGain);
-        o.start(t); o.stop(t + 0.9);
-      }
-
-      // PC 105–112: ETHNIC
-      else if (pc <= 112) {
-        if (pc === 109) { // Kalimba
-          playOsc(ctx, t, 392.0, "sine", 0.55, 0.003, 0.48, 0, 2600, 1200);
-        } else if (pc === 110) { // Bagpipe drone + chanter
+        o.connect(flt); flt.connect(g); g.connect(masterGain); o.start(t); o.stop(t + 0.9);
+      } else if (pc <= 112) {
+        if (pc === 109) playOsc(ctx, t, 392.0, "sine", 0.55, 0.003, 0.48, 0, 2600, 1200);
+        else if (pc === 110) {
           playOsc(ctx, t, 146.83, "sawtooth", 0.85, 0.04, 0.14, 0, 1400, 1400);
           playOsc(ctx, t, 293.66, "sawtooth", 0.85, 0.04, 0.22, 2, 2000, 2000);
-        } else if (pc === 111) { // Fiddle
-          playOsc(ctx, t, 329.63, "sawtooth", 0.72, 0.09, 0.28, 0, 2400, 1800);
-        } else { // Plucked Sitar/Banjo/Shamisen/Koto/Shanai
+        } else if (pc === 111) playOsc(ctx, t, 329.63, "sawtooth", 0.72, 0.09, 0.28, 0, 2400, 1800);
+        else {
           const f = 261.63 + (pc - 105) * 22;
           playOsc(ctx, t, f, "sawtooth", 0.48, 0.004, 0.30, 0, 3200, 900);
           playOsc(ctx, t, f * 1.5, "triangle", 0.32, 0.004, 0.14, 3, 2800, 900);
         }
-      }
-
-      // PC 113–120: PERCUSSIVE
-      else if (pc <= 120) {
-        if (pc === 113) playFM(ctx, t, 1200, 2.5, 0.8, 0.25, 0.55, 0.002, 0.32); // Tinkle Bell
-        if (pc === 114) playOsc(ctx, t, 880, "triangle", 0.22, 0.003, 0.42, 0, 2400, 1200); // Agogo
-        if (pc === 115) playFM(ctx, t, 392, 2.0, 0.9, 0.22, 0.55, 0.004, 0.38); // Steel Drums
-        if (pc === 116) playPitchDrop(ctx, t, 1180, 960, 0.08, 0.48, 2200); // Woodblock
-        if (pc === 117) playPitchDrop(ctx, t, 102, 58, 0.55, 0.65, 500); // Taiko
-        if (pc === 118) playPitchDrop(ctx, t, 200, 130, 0.32, 0.55, 700); // Melodic Tom
-        if (pc === 119) playPitchDrop(ctx, t, 320, 75, 0.26, 0.52); // Synth Drum
-        if (pc === 120) { // Reverse Cymbal gentle swell
+      } else if (pc <= 120) {
+        if (pc === 113) playFM(ctx, t, 1200, 2.5, 0.8, 0.25, 0.55, 0.002, 0.32);
+        if (pc === 114) playOsc(ctx, t, 880, "triangle", 0.22, 0.003, 0.42, 0, 2400, 1200);
+        if (pc === 115) playFM(ctx, t, 392, 2.0, 0.9, 0.22, 0.55, 0.004, 0.38);
+        if (pc === 116) playPitchDrop(ctx, t, 1180, 960, 0.08, 0.48, 2200);
+        if (pc === 117) playPitchDrop(ctx, t, 102, 58, 0.55, 0.65, 500);
+        if (pc === 118) playPitchDrop(ctx, t, 200, 130, 0.32, 0.55, 700);
+        if (pc === 119) playPitchDrop(ctx, t, 320, 75, 0.26, 0.52);
+        if (pc === 120) {
           const src = ctx.createBufferSource(); src.buffer = pinkBuffer;
           const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 3200;
           const g = ctx.createGain();
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.exponentialRampToValueAtTime(0.32, t + 0.72);
+          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t + 0.72);
           g.gain.exponentialRampToValueAtTime(0.0001, t + 0.78);
-          src.connect(hp); hp.connect(g); g.connect(masterGain);
-          src.start(t); src.stop(t + 0.82);
+          src.connect(hp); hp.connect(g); g.connect(masterGain); src.start(t); src.stop(t + 0.82);
         }
-      }
-
-      // PC 121–128: SOUND EFFECTS (Clean, gentle, recognizable)
-      else {
-        if (pc === 121) playNoise(ctx, t, 0.14, "bandpass", 2300, 4.0, 0.28); // Guitar Fret Noise
-        if (pc === 122) playNoise(ctx, t, 0.55, "bandpass", 1100, 1.4, 0.28, true); // Breath Noise
-        if (pc === 123) { // Seashore gentle pink wave
+      } else {
+        if (pc === 121) playNoise(ctx, t, 0.14, "bandpass", 2300, 4.0, 0.28);
+        if (pc === 122) playNoise(ctx, t, 0.55, "bandpass", 1100, 1.4, 0.28, true);
+        if (pc === 123) {
           const src = ctx.createBufferSource(); src.buffer = pinkBuffer;
           const lp = ctx.createBiquadFilter(); lp.type = "lowpass";
-          lp.frequency.setValueAtTime(280, t);
-          lp.frequency.exponentialRampToValueAtTime(1100, t + 0.55);
+          lp.frequency.setValueAtTime(280, t); lp.frequency.exponentialRampToValueAtTime(1100, t + 0.55);
           lp.frequency.exponentialRampToValueAtTime(280, t + 1.25);
           const g = ctx.createGain();
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.linearRampToValueAtTime(0.35, t + 0.5);
+          g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.35, t + 0.5);
           g.gain.exponentialRampToValueAtTime(0.0001, t + 1.3);
-          src.connect(lp); lp.connect(g); g.connect(masterGain);
-          src.start(t); src.stop(t + 1.35);
+          src.connect(lp); lp.connect(g); g.connect(masterGain); src.start(t); src.stop(t + 1.35);
         }
-        if (pc === 124) { // Bird Tweet sine chirp
+        if (pc === 124) {
           for (let i = 0; i < 3; i++) {
-            const st = t + i * 0.16;
-            const o = ctx.createOscillator(); const g = ctx.createGain();
-            o.type = "sine";
-            o.frequency.setValueAtTime(2400 + i * 220, st);
+            const st = t + i * 0.16, o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = "sine"; o.frequency.setValueAtTime(2400 + i * 220, st);
             o.frequency.exponentialRampToValueAtTime(3800, st + 0.06);
             o.frequency.exponentialRampToValueAtTime(2700, st + 0.12);
-            g.gain.setValueAtTime(0.0001, st);
-            g.gain.linearRampToValueAtTime(0.24, st + 0.015);
+            g.gain.setValueAtTime(0.0001, st); g.gain.linearRampToValueAtTime(0.24, st + 0.015);
             g.gain.exponentialRampToValueAtTime(0.0001, st + 0.13);
             o.connect(g); g.connect(masterGain); o.start(st); o.stop(st + 0.15);
           }
         }
-        if (pc === 125) { // Telephone Ring dual-tone (440 + 480Hz)
+        if (pc === 125) {
           for (let i = 0; i < 2; i++) {
-            const st = t + i * 0.30;
-            playOsc(ctx, st, 440, "sine", 0.22, 0.01, 0.22);
-            playOsc(ctx, st, 480, "sine", 0.22, 0.01, 0.22);
+            playOsc(ctx, t + i * 0.30, 440, "sine", 0.22, 0.01, 0.22);
+            playOsc(ctx, t + i * 0.30, 480, "sine", 0.22, 0.01, 0.22);
           }
         }
-        if (pc === 126) { // Helicopter soft rhythmic pulse
+        if (pc === 126) {
           const src = ctx.createBufferSource(); src.buffer = pinkBuffer;
           const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 380;
-          const lfo = ctx.createOscillator(); const lg = ctx.createGain();
-          lfo.frequency.value = 10.5; lg.gain.value = 0.22;
-          const g = ctx.createGain(); g.gain.value = 0.26;
-          lfo.connect(lg); lg.connect(g.gain);
-          src.connect(lp); lp.connect(g); g.connect(masterGain);
+          const lfo = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain();
+          lfo.frequency.value = 10.5; lg.gain.value = 0.22; g.gain.value = 0.26;
+          lfo.connect(lg); lg.connect(g.gain); src.connect(lp); lp.connect(g); g.connect(masterGain);
           lfo.start(t); src.start(t); lfo.stop(t + 1.0); src.stop(t + 1.0);
         }
-        if (pc === 127) { // Applause gentle multi-burst filtered noise
-          for (let i = 0; i < 20; i++) {
-            playNoise(ctx, t + Math.random() * 0.78, 0.04, "bandpass", 1050 + Math.random() * 1100, 1.8, 0.18);
-          }
+        if (pc === 127) {
+          for (let i = 0; i < 20; i++) playNoise(ctx, t + Math.random() * 0.78, 0.04, "bandpass", 1050 + Math.random() * 1100, 1.8, 0.18);
         }
-        if (pc === 128) { // Gunshot quick soft low-mid punch
+        if (pc === 128) {
           playNoise(ctx, t, 0.26, "lowpass", 1600, 0.8, 0.45);
           playPitchDrop(ctx, t, 120, 38, 0.24, 0.55);
         }
       }
     }
 
-    // -------------------------------------------------------------------------
-    // B. STRICT GM1 CHANNEL 10 PERCUSSION (NOTES 35–81)
-    // -------------------------------------------------------------------------
     function playDrumNote(note) {
       const ctx = getAudioCtx();
       if (!ctx) return;
       const t = ctx.currentTime;
 
       switch (note) {
-        case 35: playPitchDrop(ctx, t, 138, 40, 0.36, 0.72, 850); break; // Acoustic Bass Drum
-        case 36: playPitchDrop(ctx, t, 145, 42, 0.30, 0.76, 1200); break; // Bass Drum 1
-        case 37: // Side Stick
-          playNoise(ctx, t, 0.022, "bandpass", 1800, 5.5, 0.42);
-          playPitchDrop(ctx, t, 380, 290, 0.045, 0.28);
-          break;
-        case 38: // Acoustic Snare
-          playPitchDrop(ctx, t, 185, 110, 0.14, 0.48);
-          playNoise(ctx, t, 0.19, "highpass", 1200, 0.7, 0.38);
-          break;
-        case 39: // Hand Clap: 4 staggered soft bandpass bursts (10ms apart, ~1200Hz)
-          for (let i = 0; i < 4; i++) {
-            playNoise(ctx, t + i * 0.010, 0.026, "bandpass", 1200 + i * 40, 2.2, 0.36);
-          }
+        case 35: playPitchDrop(ctx, t, 138, 40, 0.36, 0.72, 850); break;
+        case 36: playPitchDrop(ctx, t, 145, 42, 0.30, 0.76, 1200); break;
+        case 37: playNoise(ctx, t, 0.022, "bandpass", 1800, 5.5, 0.42); playPitchDrop(ctx, t, 380, 290, 0.045, 0.28); break;
+        case 38: playPitchDrop(ctx, t, 185, 110, 0.14, 0.48); playNoise(ctx, t, 0.19, "highpass", 1200, 0.7, 0.38); break;
+        case 39:
+          for (let i = 0; i < 4; i++) playNoise(ctx, t + i * 0.010, 0.026, "bandpass", 1200 + i * 40, 2.2, 0.36);
           playNoise(ctx, t + 0.040, 0.18, "bandpass", 1220, 1.6, 0.28);
           break;
-        case 40: // Electric Snare
-          playPitchDrop(ctx, t, 220, 125, 0.13, 0.50);
-          playNoise(ctx, t, 0.22, "highpass", 1500, 0.8, 0.42);
-          break;
-        // Toms strictly ordered lowest (80Hz) to highest (210Hz)
-        case 41: playPitchDrop(ctx, t, 98,  80,  0.34, 0.62, 650); break;
-        case 42: playMetallic(ctx, t, 0.055, 320, 7400, 0.20, 0.16); break; // Closed HH
+        case 40: playPitchDrop(ctx, t, 220, 125, 0.13, 0.50); playNoise(ctx, t, 0.22, "highpass", 1500, 0.8, 0.42); break;
+        case 41: playPitchDrop(ctx, t, 98, 80, 0.34, 0.62, 650); break;
+        case 42: playMetallic(ctx, t, 0.055, 320, 7400, 0.20, 0.16); break;
         case 43: playPitchDrop(ctx, t, 122, 100, 0.30, 0.60, 720); break;
-        case 44: playMetallic(ctx, t, 0.080, 340, 7600, 0.20, 0.16); break; // Pedal HH
+        case 44: playMetallic(ctx, t, 0.080, 340, 7600, 0.20, 0.16); break;
         case 45: playPitchDrop(ctx, t, 146, 120, 0.27, 0.58, 790); break;
-        case 46: playMetallic(ctx, t, 0.320, 320, 6800, 0.22, 0.18); break; // Open HH
+        case 46: playMetallic(ctx, t, 0.320, 320, 6800, 0.22, 0.18); break;
         case 47: playPitchDrop(ctx, t, 175, 145, 0.24, 0.56, 860); break;
         case 48: playPitchDrop(ctx, t, 208, 175, 0.21, 0.54, 940); break;
-        case 49: playMetallic(ctx, t, 0.85, 290, 5000, 0.20, 0.24); break; // Crash 1
+        case 49: playMetallic(ctx, t, 0.85, 290, 5000, 0.20, 0.24); break;
         case 50: playPitchDrop(ctx, t, 248, 210, 0.18, 0.52, 1020); break;
-        case 51: playMetallic(ctx, t, 0.55, 410, 6200, 0.18, 0.12); break; // Ride 1
-        case 52: playMetallic(ctx, t, 0.78, 240, 3600, 0.20, 0.26); break; // Chinese
-        case 53: // Ride Bell
-          playFM(ctx, t, 1600, 2.0, 0.7, 0.25, 0.45, 0.002, 0.28);
-          playMetallic(ctx, t, 0.28, 480, 6500, 0.10, 0.08);
-          break;
-        case 54: // Tambourine
-          for (let i = 0; i < 4; i++) {
-            playNoise(ctx, t + i * 0.015, 0.055, "highpass", 6400 + i * 300, 1.8, 0.20);
-          }
-          break;
-        case 55: playMetallic(ctx, t, 0.34, 360, 5600, 0.20, 0.20); break; // Splash
-        case 56: // Cowbell (classic dual square 540Hz + 800Hz)
+        case 51: playMetallic(ctx, t, 0.55, 410, 6200, 0.18, 0.12); break;
+        case 52: playMetallic(ctx, t, 0.78, 240, 3600, 0.20, 0.26); break;
+        case 53: playFM(ctx, t, 1600, 2.0, 0.7, 0.25, 0.45, 0.002, 0.28); playMetallic(ctx, t, 0.28, 480, 6500, 0.10, 0.08); break;
+        case 54: for (let i = 0; i < 4; i++) playNoise(ctx, t + i * 0.015, 0.055, "highpass", 6400 + i * 300, 1.8, 0.20); break;
+        case 55: playMetallic(ctx, t, 0.34, 360, 5600, 0.20, 0.20); break;
+        case 56:
           playOsc(ctx, t, 540, "square", 0.22, 0.002, 0.22, 0, 1400, 750, 2.5);
           playOsc(ctx, t, 800, "square", 0.22, 0.002, 0.22, 0, 1400, 750, 2.5);
           break;
-        case 57: playMetallic(ctx, t, 0.95, 315, 5200, 0.20, 0.26); break; // Crash 2
-        case 58: { // Vibraslap
+        case 57: playMetallic(ctx, t, 0.95, 315, 5200, 0.20, 0.26); break;
+        case 58: {
           const src = ctx.createBufferSource(); src.buffer = noiseBuffer;
           const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.setValueAtTime(1800, t); bp.Q.value = 3.0;
-          const lfo = ctx.createOscillator(); const lg = ctx.createGain();
+          const lfo = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain();
           lfo.frequency.value = 30; lg.gain.value = 0.20;
-          const g = ctx.createGain(); g.gain.setValueAtTime(0.24, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
-          lfo.connect(lg); lg.connect(g.gain);
-          src.connect(bp); bp.connect(g); g.connect(masterGain);
+          g.gain.setValueAtTime(0.24, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+          lfo.connect(lg); lg.connect(g.gain); src.connect(bp); bp.connect(g); g.connect(masterGain);
           lfo.start(t); src.start(t); lfo.stop(t + 0.58); src.stop(t + 0.58);
           break;
         }
-        case 59: playMetallic(ctx, t, 0.62, 445, 6500, 0.18, 0.14); break; // Ride 2
-        // Bongos, Congas, Timbales (pitched high-to-low)
-        case 60: playPitchDrop(ctx, t, 420, 350, 0.15, 0.52, 2000); break; // Hi Bongo
-        case 61: playPitchDrop(ctx, t, 285, 230, 0.20, 0.54, 1600); break; // Low Bongo
-        case 62: playPitchDrop(ctx, t, 330, 270, 0.09, 0.44, 2200); break; // Mute Hi Conga
-        case 63: playPitchDrop(ctx, t, 295, 235, 0.24, 0.54, 1800); break; // Open Hi Conga
-        case 64: playPitchDrop(ctx, t, 215, 165, 0.30, 0.58, 1300); break; // Low Conga
-        case 65: playPitchDrop(ctx, t, 390, 300, 0.22, 0.50, 2400); break; // Hi Timbale
-        case 66: playPitchDrop(ctx, t, 260, 195, 0.26, 0.52, 1900); break; // Low Timbale
-        case 67: playOsc(ctx, t, 1080, "triangle", 0.20, 0.002, 0.34); break; // Hi Agogo
-        case 68: playOsc(ctx, t, 810,  "triangle", 0.22, 0.002, 0.34); break; // Low Agogo
-        case 69: playNoise(ctx, t, 0.085, "highpass", 5200, 1.8, 0.24); break; // Cabasa
-        case 70: playNoise(ctx, t, 0.060, "highpass", 6400, 1.2, 0.24); break; // Maracas
+        case 59: playMetallic(ctx, t, 0.62, 445, 6500, 0.18, 0.14); break;
+        case 60: playPitchDrop(ctx, t, 420, 350, 0.15, 0.52, 2000); break;
+        case 61: playPitchDrop(ctx, t, 285, 230, 0.20, 0.54, 1600); break;
+        case 62: playPitchDrop(ctx, t, 330, 270, 0.09, 0.44, 2200); break;
+        case 63: playPitchDrop(ctx, t, 295, 235, 0.24, 0.54, 1800); break;
+        case 64: playPitchDrop(ctx, t, 215, 165, 0.30, 0.58, 1300); break;
+        case 65: playPitchDrop(ctx, t, 390, 300, 0.22, 0.50, 2400); break;
+        case 66: playPitchDrop(ctx, t, 260, 195, 0.26, 0.52, 1900); break;
+        case 67: playOsc(ctx, t, 1080, "triangle", 0.20, 0.002, 0.34); break;
+        case 68: playOsc(ctx, t, 810, "triangle", 0.22, 0.002, 0.34); break;
+        case 69: playNoise(ctx, t, 0.085, "highpass", 5200, 1.8, 0.24); break;
+        case 70: playNoise(ctx, t, 0.060, "highpass", 6400, 1.2, 0.24); break;
         case 71:
-        case 72: { // Whistle
+        case 72: {
           const dur = note === 71 ? 0.16 : 0.44;
-          const o = ctx.createOscillator(); const lfo = ctx.createOscillator();
-          const lg = ctx.createGain(); const g = ctx.createGain();
-          o.type = "sine"; o.frequency.value = 2450;
-          lfo.frequency.value = 32; lg.gain.value = 85;
+          const o = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain();
+          o.type = "sine"; o.frequency.value = 2450; lfo.frequency.value = 32; lg.gain.value = 85;
           lfo.connect(lg); lg.connect(o.frequency);
           g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.22, t + 0.015);
           g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-          o.connect(g); g.connect(masterGain);
-          o.start(t); lfo.start(t); o.stop(t + dur + 0.03); lfo.stop(t + dur + 0.03);
+          o.connect(g); g.connect(masterGain); o.start(t); lfo.start(t); o.stop(t + dur + 0.03); lfo.stop(t + dur + 0.03);
           break;
         }
         case 73:
-        case 74: { // Guiro
+        case 74: {
           const steps = note === 73 ? 4 : 8;
-          for (let i = 0; i < steps; i++) {
-            playNoise(ctx, t + i * 0.030, 0.022, "bandpass", 2800 + (i % 2) * 320, 5.0, 0.28);
-          }
+          for (let i = 0; i < steps; i++) playNoise(ctx, t + i * 0.030, 0.022, "bandpass", 2800 + (i % 2) * 320, 5.0, 0.28);
           break;
         }
-        case 75: playOsc(ctx, t, 2500, "sine", 0.045, 0.001, 0.44); break; // Claves
-        case 76: playPitchDrop(ctx, t, 1200, 1020, 0.075, 0.46, 2200); break; // Hi Wood Block
-        case 77: playPitchDrop(ctx, t, 880,  740,  0.085, 0.46, 1800); break; // Low Wood Block
+        case 75: playOsc(ctx, t, 2500, "sine", 0.045, 0.001, 0.44); break;
+        case 76: playPitchDrop(ctx, t, 1200, 1020, 0.075, 0.46, 2200); break;
+        case 77: playPitchDrop(ctx, t, 880, 740, 0.085, 0.46, 1800); break;
         case 78:
-        case 79: { // Cuica
-          const o = ctx.createOscillator(); const bp = ctx.createBiquadFilter(); const g = ctx.createGain();
+        case 79: {
+          const o = ctx.createOscillator(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
           o.type = "sawtooth";
           o.frequency.setValueAtTime(note === 78 ? 320 : 280, t);
           o.frequency.exponentialRampToValueAtTime(note === 78 ? 500 : 700, t + 0.16);
           bp.type = "bandpass"; bp.frequency.value = 900; bp.Q.value = 4.5;
           g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.26, t + 0.015);
           g.gain.exponentialRampToValueAtTime(0.0001, t + (note === 78 ? 0.18 : 0.32));
-          o.connect(bp); bp.connect(g); g.connect(masterGain);
-          o.start(t); o.stop(t + 0.35);
+          o.connect(bp); bp.connect(g); g.connect(masterGain); o.start(t); o.stop(t + 0.35);
           break;
         }
         case 80:
-        case 81: { // Triangle
+        case 81: {
           const dur = note === 80 ? 0.10 : 0.95;
-          [4200, 6150, 7920].forEach((f, idx) => {
-            playOsc(ctx, t, f, "sine", dur, 0.002, 0.16 / (idx + 1));
-          });
+          [4200, 6150, 7920].forEach((f, idx) => playOsc(ctx, t, f, "sine", dur, 0.002, 0.16 / (idx + 1)));
           break;
         }
       }
@@ -1713,7 +1542,7 @@
     // 6. STATE & HELPERS
     // =========================================================================
     const state = {
-      lang: "es",
+      lang: "en",
       audioOn: true,
       search: "",
       familyFilter: "all",
@@ -1980,7 +1809,7 @@
     document.getElementById("btn-lang-es").addEventListener("click", () => applyLanguage("es"));
     document.getElementById("btn-lang-en").addEventListener("click", () => applyLanguage("en"));
 
-    applyLanguage("es");
+    applyLanguage("en");
   </script>
 </body>
 </html>
